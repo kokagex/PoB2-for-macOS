@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PoB2 for macOS 仕様書</title>
+<style>
+  :root {
+    --bg: #fafafa;
+    --fg: #222;
+    --muted: #666;
+    --border: #ddd;
+    --accent: #1a73e8;
+    --code-bg: #f1f3f4;
+    --th-bg: #eef;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #1f1f1f;
+      --fg: #ddd;
+      --muted: #999;
+      --border: #3a3a3a;
+      --accent: #4daafc;
+      --code-bg: #2e2e2e;
+      --th-bg: #262626;
+    }
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+    max-width: 920px;
+    margin: 0 auto;
+    padding: 2rem 16px 4rem;
+    background: var(--bg);
+    color: var(--fg);
+    line-height: 1.7;
+  }
+  h1 { font-size: 1.7rem; margin-bottom: .2rem; }
+  h2 { font-size: 1.25rem; margin-top: 2.4rem; }
+  h3 { font-size: 1.05rem; margin-top: 1.6rem; color: var(--muted); }
+  nav.toc ol { padding-left: 1.4rem; }
+  a { color: var(--accent); text-decoration: none; }
+  a:hover { text-decoration: underline; }
+  .scroll { overflow-x: auto; }
+  table { border-collapse: collapse; width: 100%; margin: 1rem 0; }
+  th, td { border: 1px solid var(--border); padding: .5rem .8rem; text-align: left; vertical-align: top; }
+  th { background: var(--th-bg); }
+  code { background: var(--code-bg); padding: .1em .35em; border-radius: 3px; font-size: .92em; }
+  .meta { color: var(--muted); font-size: .9em; }
+  ul li { margin: .25rem 0; }
+</style>
+</head>
+<body>
+
+<h1>PoB2 for macOS 仕様書</h1>
+<p class="meta">2026-11-08 作成。
+作るときに守る物差しと、知らないと事故になる仕様を置く。
+道すじ (どのファイルが何を呼ぶか) はここに写さず、コードと各 README を引く。</p>
+
+<nav class="toc">
+<ol>
+  <li><a href="#purpose">何のためのものか</a></li>
+  <li><a href="#success">成功の物差し</a></li>
+  <li><a href="#testable">どこで試せるか</a></li>
+  <li><a href="#specs">知らないと事故になる仕様</a></li>
+  <li><a href="#judge">直してよいかの 5 つの基準</a></li>
+  <li><a href="#where">何をどこで引くか</a></li>
+</ol>
+</nav>
+
+<h2 id="purpose">1. 何のためのものか</h2>
+<p>上流の Path of Building Community (PoE2 版) を、macOS (Apple Silicon) でそのまま動かす非公式の移植である。
+あわせて日本語の表示と、ビルド相談に使う道具を持つ。
+このリポジトリが扱うのは次の 3 つである。</p>
+<div class="scroll">
+<table>
+  <tr><th>部品</th><th>場所</th><th>中身</th></tr>
+  <tr><td>PathOfBuilding.app</td><td><code>src/</code>、<code>runtime/</code>、<code>pob2_launch.lua</code>、<code>scripts/build-app.sh</code></td><td>上流の Lua を macOS の描画ライブラリで動かすアプリ。日本語訳は <code>src/Locales/ja*</code></td></tr>
+  <tr><td>PoB2Advisor MCP</td><td><code>mcp/</code></td><td>画面なしで本物の計算エンジンを動かし、DPS 計算とゲームデータの参照を道具として出す</td></tr>
+  <tr><td>mobalytics-ja</td><td><code>scripts/mobalytics-ja/</code></td><td>mobalytics.gg のビルドガイドを日本語のローカル HTML にする道具</td></tr>
+</table>
+</div>
+
+<h2 id="success">2. 成功の物差し</h2>
+<p>README、テスト、過去のバグ記録から読み取った物差しである (2026-11-08 時点で先生の確認前)。</p>
+<ul>
+  <li>起動からビルド読み込みまでで、Lua のエラーが 0 件 (<code>scripts/smoke-test.sh</code> が見る)</li>
+  <li>長く使っても落ちない (描画まわりのクラッシュ 0 件)</li>
+  <li>計算の数値が上流と同じになる (上流の計算コードは書きかえない)</li>
+  <li>日本語の表示で固まらず、文字が欠けない</li>
+  <li>MCP の計算結果が基準値 (<code>mcp/spike/GOLDEN.md</code>) から動かない</li>
+</ul>
+
+<h2 id="testable">3. どこで試せるか</h2>
+<div class="scroll">
+<table>
+  <tr><th>対象</th><th>手元の Mac で</th><th>方法</th></tr>
+  <tr><td>Lua の単体テスト</td><td>✅</td><td><code>busted</code> (<code>test/unit/</code>)</td></tr>
+  <tr><td>アプリの起動</td><td>✅</td><td><code>bash scripts/build-app.sh --dev</code> のあと <code>bash scripts/smoke-test.sh</code></td></tr>
+  <tr><td>画面の見た目</td><td>✅</td><td><code>test/visual/run_visual_test.sh</code> (基準の画像と比べる)</td></tr>
+  <tr><td>MCP</td><td>✅</td><td><code>cd mcp/server &amp;&amp; npx tsc --noEmit</code> と <code>npm test</code></td></tr>
+  <tr><td>clone した直後</td><td>⚠️</td><td>フォントとツリーの画像が <code>.gitignore</code> で外れている。<code>BUILD.md</code> の「初回 setup」で置いてから試す</td></tr>
+  <tr><td>キャラクターの取り込み (OAuth)</td><td>❌</td><td>GGG に ID を申請中で、まだ作っていない。PoB のリンクからの取り込みは試せる</td></tr>
+</table>
+</div>
+
+<h2 id="specs">4. 知らないと事故になる仕様</h2>
+
+<h3>4.1 描画ライブラリは作り直さない</h3>
+<p><code>runtime/SimpleGraphic.dylib</code> は作り直すと画面が壊れるので、固定の部品として git に入れてある。
+直すときは Lua 側の包み (ラッパー) で直す。
+決まりの正本は <code>pob2macos/.claude/CLAUDE.md</code> の Dylib Rule である。
+<code>pob2_launch.lua</code> の <code>ffi.cdef</code> に関数を足すときは、その関数が dylib にあるかを <code>test/unit/test_dylib_symbols.lua</code> が確かめる。</p>
+
+<h3>4.2 上流のコードはそのまま取り込む</h3>
+<p><code>src/</code> は上流の写しなので、整理や作り直しの対象にしない。
+同期の記録は <code>UPSTREAM.md</code> にある。
+上流は拡張された LuaJIT の書き方 (<code>continue</code>、<code>+=</code>、<code>?.</code> など) を使うので、取り込むときに標準の Lua に書きかえる (<code>UPSTREAM.md</code> の Phase 13)。</p>
+
+<h3>4.3 時間の単位</h3>
+<p>macOS の <code>sg.GetTime()</code> は秒を返すが、上流のコードはミリ秒だと思って使う。
+そのため <code>pob2_launch.lua</code> で <code>_G.GetTime</code> を 1000 倍に包んでいる。
+この包みを外すと、ツリー表示で CPU を使いすぎたり固まったりする。</p>
+
+<h3>4.4 日本語の文字の切れ目</h3>
+<p>描画ライブラリは、壊れた UTF-8 の 1 バイトで描画が止まらなくなる。
+文字の位置 (何文字目か) をバイトの位置として使うと、日本語の 1 文字が半分に切れて固まる。
+<code>test/unit/test_utf8_guard.lua</code> がこの事故を見張る。</p>
+
+<h2 id="judge">5. 直してよいかの 5 つの基準</h2>
+<p>直す前に、次の 5 つを ✅ / ⚠️ / ❌ で当てる。
+⚠️ は、自分で調べて消せるものと、先生に聞かないと分からないものに分ける。
+先生に聞かないと分からない ⚠️ が残ったら、直す前に聞く。</p>
+<div class="scroll">
+<table>
+  <tr><th>#</th><th>基準</th><th>見ること</th></tr>
+  <tr><td>1</td><td>この仕様書に合う</td><td>2 の物差しを悪くしないか。4 の決まりを破らないか</td></tr>
+  <tr><td>2</td><td>コードから推測できる</td><td>どのファイルを見ればよいかが分かり、調べる道がある</td></tr>
+  <tr><td>3</td><td>直し方がある</td><td>根本の原因を直す方法がある。症状を隠すだけの直しにしない</td></tr>
+  <tr><td>4</td><td>試せる</td><td>3 の表で ✅ の方法で確かめられる</td></tr>
+  <tr><td>5</td><td>範囲の中</td><td>1 の 3 つの部品のどれかに入る</td></tr>
+</table>
+</div>
+
+<h2 id="where">6. 何をどこで引くか</h2>
+<ul>
+  <li>ビルドとテストのコマンド: <code>BUILD.md</code></li>
+  <li>上流との同期の記録: <code>UPSTREAM.md</code></li>
+  <li>MCP の使い方と道具: <code>mcp/README.md</code></li>
+  <li>mobalytics-ja の手順: <code>scripts/mobalytics-ja/README.md</code></li>
+  <li>機能ごとの設計: <code>docs/specs/</code></li>
+  <li>過去のバグと決めたこと: Brain (<code>brain_search</code>)</li>
+</ul>
+
+</body>
+</html>
