@@ -8,7 +8,7 @@ mobalytics.gg のビルドガイド 1 ページを、元サイト風レイアウ
 
 ## 0. 前提
 
-- 作業 cwd は repo root (`/Users/kokage/national-operations`)。Bash の cwd は呼び出しごとに戻るので絶対パスで実行する
+- 作業 cwd は repo root (`/Volumes/Storage01/national-operations`)。Bash の cwd は呼び出しごとに戻るので絶対パスで実行する
 - 依存: python3 標準ライブラリ + curl のみ。ゲームデータは repo 内 (`src/Data/Gems.lua`, `src/TreeData/0_5/tree.lua`, `src/Locales/ja/*.lua`, `src/Locales/ja.lua`) を読む
 - 成果物は `tasks/` 配下のローカルファイル。Artifact 化・commit はユーザーが求めたときだけ
 - ブラウザ確認は `open -a Safari <file>` のみ。**Safari への osascript キー送信は禁止** (2026-09-10 にユーザー操作と衝突した)
