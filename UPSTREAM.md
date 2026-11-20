@@ -612,6 +612,51 @@ TradeQueryRequests.lua のみ先行同期済のため、trade タブの実機起
 - 実機 .app: ツリー / アイテムツールチップ (unique ヘッダー、granted-skill サブツールチップ) / トレード検索 popup (league 一覧取得) / サイドバー breakdown hover を目視確認、ログに Lua エラーなし
   (rare/magic/runic ヘッダーは同じ `IsValid()` ガード経路のため目視は unique のみ)
 
+
+### ✅ Phase 14 — (2026-11-21): upstream/dev `601768bd1` まで同期
+
+`3887ae68a` → `601768bd1` の 32 commits / 206 files。主な上流変更:
+武器セット別のスキル枠 (#2498)、ツリータブ高速化 (#2492)、DDS シート座標の新形式 (#2523)、
+Runeforged/mastered の unique・DB 変種 (#2511 #2544)、ルーン mod 対応 (#2525 #2524)、
+ジェム品質の内訳 (#2528)、取引の Gzip リンク (#2502)、xml の安定した並び (#2513 #2514)、0.5.5 データ (#2505)。
+
+#### 方針別の扱い
+
+Phase 13 の表と同じ。今回の内訳: mod-clean 56 (上流をそのまま)、mod-forkedit 33 (3-way)、
+added-new の Lua 2 (`Data/CharacterMeleeSkills.lua` `Data/VerisiumCrafts.lua`)。
+`runtime/*.dll`・`spec/`・`src/Export/*` は取らない。`src/TreeData/*` は `tree-data/` に重ねる。
+
+#### fork 側で合わせたところ
+
+- `SkillsTab.lua`: 上流が「ソケット先」ドロップダウンを Set 1 / Set 2 チェックに替えた。上流の形を取り、文言は i18n (`skills.ui.weaponSet`、`skills.tooltips.weaponSet*`)
+- `PassiveTreeView.lua`: fork の描画構造は残し、上流の線のキュー描画 (`connectorQueue`) と画面外の間引き (`connector.minX..maxY`) だけ取る。subgraph の connector は `assetNames` を持たないので名前を組み立てて引く
+- `PassiveTree.lua`: fork の link の意味 (connector を作れたときだけ linkedId) と上流の connector 前計算を合わせる
+- `pob2_launch.lua` `Deflate(data, isGzip)`: 既定を zlib ヘッダーに直し (生 deflate は自分の Inflate も上流も読めなかった)、`isGzip` で gzip (`TradeHelpers.B64GzipEncode`)
+- `scripts/convert_tree_dds.py`: #2523 で ddsCoords の値に `{x,y,w,h,層}` が増えた。切り出して atlas に詰める (前は空として捨て、グループ背景・宝石ソケット・マスタリー絵が消えていた)
+- `CalcsTab.lua` / `ItemsTab.lua`: 上流が再計算のたびに "Main Skill: Both" / "Socket Group: Both" を英語で書き、"Rune-Influenced" も直書き。表示は `SkillsTab:GetSocketGroupWeaponSetDisplayLabel` で i18n を通す。コピーの "Weapon Set: Set N" は貼り付けが英語で読むので英語のまま
+- 構文変換: `+=` `..=` `?.` を 9 か所 (CompareBuySimilar / GemTooltip / ItemsTab / ItemTools / ModParser / PassiveTreeView)
+
+#### 既知の穴
+
+- ジェムのツールチップの背景絵 (`Data/Skills/*.dds.zst`) は mac に無い。`found=false` で描かずに飛ばす (Phase 13 から同じ)
+- `Data/Assets.lua` の `monster-categories` の絵は描くコードが無く、取っていない
+- 実機での見た目 (ツリーの絵・武器セットのチェック・取引の gzip URL) は目視待ち
+
+#### headless での確かめ方
+
+`src/` を cwd にして `HeadlessWrapper.lua` を dofile する。要るもの:
+`eval "$(luarocks --lua-version 5.1 path)"` (`lua-utf8.so`)、`ResetViewport` の stub (fork の Build.lua が呼ぶ)、
+stdin を `</dev/null` (起動エラーの画面が Enter 待ちで止まるため)。
+
+#### 検証
+
+- 追跡中の runtime Lua 1049/1049 が `luajit -bl` PASS、busted 117/117、`python3 scripts/test_convert_tree_dds.py` 2/2
+- `scripts/build-app.sh --release` + `scripts/smoke-test.sh 30` PASS
+- headless で 4 ビルドを読み込み計算: DPS / Life / EHP は Phase 13 と一致。スキル枠数の減りは上流が装備・ツリー由来の重複枠をまとめた結果
+- headless で tree / skills / items / calcs / config の Draw がエラー無し
+- `scripts/mobalytics-ja/tree_svg.py` の出力が Phase 13 と同じ
+- `test/headless/test_ja_labels_after_buildoutput.lua` (ja で再計算のあとの label が日本語) 4/4
+
 ---
 
 ## ✅ 完了 — i18n翻訳辞書 / Completed — i18n Dictionary Updates

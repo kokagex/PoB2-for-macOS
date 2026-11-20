@@ -1,0 +1,32 @@
+-- test/unit/test_zlib_wrappers.lua
+local function loadZlibWrappers()
+    local src = assert(io.open("pob2_launch.lua")):read("*a")
+    local block = src:match("(    local ok, err = pcall%(function%(%)\n    local zlib = ffi%.load%(\"z\"%).-    end%) %-%- end pcall)")
+    assert(block, "zlib block not found in pob2_launch.lua")
+    local env = setmetatable({ ffi = require("ffi") }, { __index = _G })
+    local chunk = assert(loadstring("local ffi = ffi\n" .. block .. "\nreturn ok, err, Inflate, Deflate"))
+    setfenv(chunk, env)
+    local ok, err, inflate, deflate = chunk()
+    assert(ok, err)
+    return inflate, deflate
+end
+
+describe("Deflate / Inflate (system zlib)", function()
+    local Inflate, Deflate = loadZlibWrappers()
+    local text = string.rep('{"query":{"status":{"option":"online"}}}', 40)
+
+    it("writes a zlib header by default, as upstream build codes expect", function()
+        local out = Deflate(text)
+        assert.are.equal(0x78, out:byte(1))
+        assert.are.equal(text, Inflate(out))
+    end)
+    it("writes a gzip header when isGzip is true (trade search URLs)", function()
+        local out = Deflate(text, true)
+        assert.are.equal(0x1f, out:byte(1))
+        assert.are.equal(0x8b, out:byte(2))
+        assert.are.equal(text, Inflate(out))
+    end)
+    it("returns nil for empty input", function()
+        assert.is_nil(Deflate(""))
+    end)
+end)

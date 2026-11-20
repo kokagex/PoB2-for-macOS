@@ -15,6 +15,10 @@ filename so stb_image sniffs PNG by magic — same keep-the-name trick as
 convert-tree-webp.sh), and rewrites tree.lua to drop ddsCoords and emit the
 equivalent spriteCoords. The renderer then draws 0.17 art unchanged.
 
+From upstream #2523 an entry may instead be a sub-rect of a layer,
+`name={[1]=x,[2]=y,[3]=w,[4]=h,[5]=layer}` (pixels, layer 1-based); those tiles
+are cropped before packing, matching Common.lua applyDDSCoords.
+
 skills-disabled_* sheets are skipped: 0.16 had no disabled sheet and the renderer
 desaturates the active icon for unallocated nodes, so they are redundant here.
 
@@ -57,9 +61,13 @@ def parse_ddscoords(txt):
         # (PSSkillFrame*, *Frame{Allocated,CanAllocate,Unallocated}) that
         # nodeOverlay needs, which crashes PassiveTree.lua:302 (nil asset).
         entries = {}
-        for em in re.finditer(r'(?:\["([^"]+)"\]|([A-Za-z_][\w.-]*))\s*=\s*(\d+)', body):
+        for em in re.finditer(r'(?:\["([^"]+)"\]|([A-Za-z_][\w.-]*))\s*=\s*(?:(\d+)|\{([^{}]*)\})', body):
             key = em.group(1) if em.group(1) is not None else em.group(2)
-            entries[key] = int(em.group(3))
+            if em.group(3) is not None:
+                entries[key] = int(em.group(3))
+            else:
+                rect = {int(i): int(v) for i, v in re.findall(r'\[(\d)\]\s*=\s*(\d+)', em.group(4))}
+                entries[key] = (rect[1], rect[2], rect[3], rect[4], rect.get(5, 1))
         sheets[name] = entries
     return sheets, (i, k + 1)  # block span in txt
 
@@ -93,6 +101,14 @@ def dds_layer_mip0(raw, layer):
             a = a[:, :, [2, 1, 0, 3]]
         return a, w, h
     raise ValueError("unsupported dxgi %d" % dxgi)
+
+
+def tile_pixels(raw, entry):
+    """RGBA pixels for one ddsCoords entry: a whole layer, or a cropped sub-rect."""
+    if isinstance(entry, int):
+        return dds_layer_mip0(raw, entry - 1)[0]  # 1-based -> 0-based
+    x, y, w, h, layer = entry
+    return dds_layer_mip0(raw, layer - 1)[0][y:y + h, x:x + w]
 
 
 def lua_sprite_table(sprite_coords):
@@ -135,11 +151,9 @@ def main():
             continue
         raw = dctx.decompress(open(zpath, "rb").read())
         # decode each referenced layer
-        tiles = {}
-        tw = th = 0
-        for name, layer in entries.items():
-            arr, w, h = dds_layer_mip0(raw, layer - 1)  # 1-based -> 0-based
-            tiles[name] = arr; tw, th = w, h
+        tiles = {name: tile_pixels(raw, entry) for name, entry in entries.items()}
+        tw = max(a.shape[1] for a in tiles.values())
+        th = max(a.shape[0] for a in tiles.values())
         n = len(tiles)
         cols = max(1, math.ceil(math.sqrt(n)))
         rows = math.ceil(n / cols)
@@ -147,8 +161,9 @@ def main():
         coords = {}
         for idx, name in enumerate(sorted(tiles)):
             cx, cy = (idx % cols) * tw, (idx // cols) * th
-            atlas[cy:cy + th, cx:cx + tw] = tiles[name]
-            coords[name] = (cx, cy, tw, th)
+            h, w = tiles[name].shape[:2]
+            atlas[cy:cy + h, cx:cx + w] = tiles[name]
+            coords[name] = (cx, cy, w, h)
         # The macOS dylib routes image loads by EXTENSION: `.dds.zst` goes to a
         # zstd+DDS decoder (which chokes on PNG bytes — "Failed to get DDS
         # decompressed size"), so the atlas must be written as a real `.png`.

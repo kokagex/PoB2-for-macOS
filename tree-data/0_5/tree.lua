@@ -1583,1240 +1583,1232 @@ return {
 				y=7500
 			},
 		},
-		["ascendancy-background_4000_4000_BC7.png"]={
+		["ascendancy-background_4008_4008_BC7.png"]={
 			["BGTree"]={
-				h=4000,
-				w=4000,
+				h=3999,
+				w=3999,
 				x=0,
 				y=0
 			},
 			["BGTreeActive"]={
-				h=4000,
-				w=4000,
-				x=4000,
+				h=3999,
+				w=3999,
+				x=3999,
 				y=0
 			},
 		},
-		["background_1024_1024_BC7.png"]={
-			["Background2"]={
-				h=1024,
-				w=1024,
+		["group-background_100_100_BC7.png"]={
+			["AscendancyMiddle"]={
+				h=90,
+				w=90,
 				x=0,
 				y=0
 			},
 		},
-		["group-background_104_104_BC7.png"]={
+		["group-background_112_112_BC7.png"]={
 			["PSSkillFrame"]={
-				h=104,
-				w=104,
+				h=102,
+				w=102,
 				x=0,
 				y=0
 			},
 			["PSSkillFrameActive"]={
-				h=104,
-				w=104,
-				x=104,
+				h=102,
+				w=102,
+				x=102,
 				y=0
 			},
 			["PSSkillFrameHighlighted"]={
-				h=104,
-				w=104,
-				x=208,
+				h=102,
+				w=102,
+				x=204,
 				y=0
 			},
 			["art/textures/interface/2d/2dart/uiimages/ingame/oraclepassiveskillscreenpassiveframeactive.dds"]={
-				h=104,
-				w=104,
+				h=102,
+				w=102,
 				x=0,
-				y=104
+				y=102
 			},
 			["art/textures/interface/2d/2dart/uiimages/ingame/oraclepassiveskillscreenpassiveframecanallocate.dds"]={
-				h=104,
-				w=104,
-				x=104,
-				y=104
+				h=102,
+				w=102,
+				x=102,
+				y=102
 			},
 			["art/textures/interface/2d/2dart/uiimages/ingame/oraclepassiveskillscreenpassiveframenormal.dds"]={
-				h=104,
-				w=104,
-				x=208,
-				y=104
+				h=102,
+				w=102,
+				x=204,
+				y=102
 			},
 		},
-		["group-background_152_156_BC7.png"]={
+		["group-background_160_164_BC7.png"]={
 			["JewelFrameAllocated"]={
-				h=156,
-				w=152,
+				h=152,
+				w=151,
 				x=0,
 				y=0
 			},
 			["JewelFrameCanAllocate"]={
-				h=156,
-				w=152,
-				x=152,
+				h=152,
+				w=151,
+				x=151,
 				y=0
 			},
 			["JewelFrameUnallocated"]={
-				h=156,
-				w=152,
-				x=304,
+				h=152,
+				w=151,
+				x=302,
 				y=0
 			},
 			["NotableFrameAllocated"]={
-				h=156,
-				w=152,
-				x=456,
+				h=152,
+				w=151,
+				x=453,
 				y=0
 			},
 			["NotableFrameCanAllocate"]={
-				h=156,
-				w=152,
-				x=608,
+				h=152,
+				w=151,
+				x=604,
 				y=0
 			},
 			["NotableFrameUnallocated"]={
-				h=156,
-				w=152,
+				h=152,
+				w=151,
 				x=0,
-				y=156
+				y=152
 			},
 			["art/textures/interface/2d/2dart/uiimages/ingame/abyss/abysslichpassiveskillscreenjewelsocketactive.dds"]={
-				h=156,
-				w=152,
-				x=152,
-				y=156
+				h=152,
+				w=151,
+				x=151,
+				y=152
 			},
 			["art/textures/interface/2d/2dart/uiimages/ingame/abyss/abysslichpassiveskillscreenjewelsocketcanallocate.dds"]={
-				h=156,
-				w=152,
-				x=304,
-				y=156
+				h=152,
+				w=151,
+				x=302,
+				y=152
 			},
 			["art/textures/interface/2d/2dart/uiimages/ingame/abyss/abysslichpassiveskillscreenjewelsocketnormal.dds"]={
-				h=156,
-				w=152,
-				x=456,
-				y=156
+				h=152,
+				w=151,
+				x=453,
+				y=152
 			},
 			["art/textures/interface/2d/2dart/uiimages/ingame/deliriumpassiveskillscreenjewelsocketactive.dds"]={
-				h=156,
-				w=152,
-				x=608,
-				y=156
+				h=152,
+				w=151,
+				x=604,
+				y=152
 			},
 			["art/textures/interface/2d/2dart/uiimages/ingame/deliriumpassiveskillscreenjewelsocketcanallocate.dds"]={
-				h=156,
-				w=152,
+				h=152,
+				w=151,
 				x=0,
-				y=312
+				y=304
 			},
 			["art/textures/interface/2d/2dart/uiimages/ingame/deliriumpassiveskillscreenjewelsocketnormal.dds"]={
-				h=156,
-				w=152,
-				x=152,
-				y=312
+				h=152,
+				w=151,
+				x=151,
+				y=304
 			},
 			["art/textures/interface/2d/2dart/uiimages/ingame/lichpassiveskillscreenjewelsocketactive.dds"]={
-				h=156,
-				w=152,
-				x=304,
-				y=312
+				h=152,
+				w=151,
+				x=302,
+				y=304
 			},
 			["art/textures/interface/2d/2dart/uiimages/ingame/lichpassiveskillscreenjewelsocketcanallocate.dds"]={
-				h=156,
-				w=152,
-				x=456,
-				y=312
+				h=152,
+				w=151,
+				x=453,
+				y=304
 			},
 			["art/textures/interface/2d/2dart/uiimages/ingame/lichpassiveskillscreenjewelsocketnormal.dds"]={
-				h=156,
-				w=152,
-				x=608,
-				y=312
+				h=152,
+				w=151,
+				x=604,
+				y=304
 			},
 			["art/textures/interface/2d/2dart/uiimages/ingame/oraclepassiveskillscreennotableframeactive.dds"]={
-				h=156,
-				w=152,
+				h=152,
+				w=151,
 				x=0,
-				y=468
+				y=456
 			},
 			["art/textures/interface/2d/2dart/uiimages/ingame/oraclepassiveskillscreennotableframecanallocate.dds"]={
-				h=156,
-				w=152,
-				x=152,
-				y=468
+				h=152,
+				w=151,
+				x=151,
+				y=456
 			},
 			["art/textures/interface/2d/2dart/uiimages/ingame/oraclepassiveskillscreennotableframenormal.dds"]={
-				h=156,
-				w=152,
-				x=304,
-				y=468
+				h=152,
+				w=151,
+				x=302,
+				y=456
 			},
 		},
-		["group-background_156_156_BC7.png"]={
+		["group-background_164_164_BC7.png"]={
 			["art/textures/interface/2d/2dart/uiimages/ingame/delirium/voicesjewel/voicesjewelframe.dds"]={
-				h=156,
-				w=156,
+				h=153,
+				w=153,
 				x=0,
 				y=0
 			},
 		},
-		["group-background_160_160_BC7.png"]={
+		["group-background_168_168_BC7.png"]={
 			["art/textures/interface/2d/2dart/uiimages/ingame/anointpassiveskillscreenframelargeallocated.dds"]={
-				h=160,
-				w=160,
+				h=159,
+				w=159,
 				x=0,
 				y=0
 			},
 			["art/textures/interface/2d/2dart/uiimages/ingame/anointpassiveskillscreenframelargecanallocate.dds"]={
-				h=160,
-				w=160,
-				x=160,
+				h=159,
+				w=159,
+				x=159,
 				y=0
 			},
 			["art/textures/interface/2d/2dart/uiimages/ingame/anointpassiveskillscreenframelargenormal.dds"]={
-				h=160,
-				w=160,
+				h=159,
+				w=159,
 				x=0,
-				y=160
+				y=159
 			},
 		},
-		["group-background_160_164_BC7.png"]={
+		["group-background_168_172_BC7.png"]={
 			["Abyssal LichFrameSmallAllocated"]={
-				h=164,
-				w=160,
+				h=160,
+				w=159,
 				x=0,
 				y=0
 			},
 			["Abyssal LichFrameSmallCanAllocate"]={
-				h=164,
-				w=160,
-				x=160,
+				h=160,
+				w=159,
+				x=159,
 				y=0
 			},
 			["Abyssal LichFrameSmallNormal"]={
-				h=164,
-				w=160,
-				x=320,
+				h=160,
+				w=159,
+				x=318,
 				y=0
 			},
 			["Acolyte of ChayulaFrameSmallAllocated"]={
-				h=164,
-				w=160,
-				x=480,
+				h=160,
+				w=159,
+				x=477,
 				y=0
 			},
 			["Acolyte of ChayulaFrameSmallCanAllocate"]={
-				h=164,
-				w=160,
-				x=640,
+				h=160,
+				w=159,
+				x=636,
 				y=0
 			},
 			["Acolyte of ChayulaFrameSmallNormal"]={
-				h=164,
-				w=160,
-				x=800,
+				h=160,
+				w=159,
+				x=795,
 				y=0
 			},
 			["AmazonFrameSmallAllocated"]={
-				h=164,
-				w=160,
-				x=960,
+				h=160,
+				w=159,
+				x=954,
 				y=0
 			},
 			["AmazonFrameSmallCanAllocate"]={
-				h=164,
-				w=160,
-				x=1120,
+				h=160,
+				w=159,
+				x=1113,
 				y=0
 			},
 			["AmazonFrameSmallNormal"]={
-				h=164,
-				w=160,
-				x=1280,
+				h=160,
+				w=159,
+				x=1272,
 				y=0
 			},
 			["Blood MageFrameSmallAllocated"]={
-				h=164,
-				w=160,
+				h=160,
+				w=159,
 				x=0,
-				y=164
+				y=160
 			},
 			["Blood MageFrameSmallCanAllocate"]={
-				h=164,
-				w=160,
-				x=160,
-				y=164
+				h=160,
+				w=159,
+				x=159,
+				y=160
 			},
 			["Blood MageFrameSmallNormal"]={
-				h=164,
-				w=160,
-				x=320,
-				y=164
+				h=160,
+				w=159,
+				x=318,
+				y=160
 			},
 			["ChronomancerFrameSmallAllocated"]={
-				h=164,
-				w=160,
-				x=480,
-				y=164
+				h=160,
+				w=159,
+				x=477,
+				y=160
 			},
 			["ChronomancerFrameSmallCanAllocate"]={
-				h=164,
-				w=160,
-				x=640,
-				y=164
+				h=160,
+				w=159,
+				x=636,
+				y=160
 			},
 			["ChronomancerFrameSmallNormal"]={
-				h=164,
-				w=160,
-				x=800,
-				y=164
+				h=160,
+				w=159,
+				x=795,
+				y=160
 			},
 			["DeadeyeFrameSmallAllocated"]={
-				h=164,
-				w=160,
-				x=960,
-				y=164
+				h=160,
+				w=159,
+				x=954,
+				y=160
 			},
 			["DeadeyeFrameSmallCanAllocate"]={
-				h=164,
-				w=160,
-				x=1120,
-				y=164
+				h=160,
+				w=159,
+				x=1113,
+				y=160
 			},
 			["DeadeyeFrameSmallNormal"]={
-				h=164,
-				w=160,
-				x=1280,
-				y=164
+				h=160,
+				w=159,
+				x=1272,
+				y=160
 			},
 			["Disciple of VarashtaFrameSmallAllocated"]={
-				h=164,
-				w=160,
+				h=160,
+				w=159,
 				x=0,
-				y=328
+				y=320
 			},
 			["Disciple of VarashtaFrameSmallCanAllocate"]={
-				h=164,
-				w=160,
-				x=160,
-				y=328
+				h=160,
+				w=159,
+				x=159,
+				y=320
 			},
 			["Disciple of VarashtaFrameSmallNormal"]={
-				h=164,
-				w=160,
-				x=320,
-				y=328
+				h=160,
+				w=159,
+				x=318,
+				y=320
 			},
 			["Gemling LegionnaireFrameSmallAllocated"]={
-				h=164,
-				w=160,
-				x=480,
-				y=328
+				h=160,
+				w=159,
+				x=477,
+				y=320
 			},
 			["Gemling LegionnaireFrameSmallCanAllocate"]={
-				h=164,
-				w=160,
-				x=640,
-				y=328
+				h=160,
+				w=159,
+				x=636,
+				y=320
 			},
 			["Gemling LegionnaireFrameSmallNormal"]={
-				h=164,
-				w=160,
-				x=800,
-				y=328
+				h=160,
+				w=159,
+				x=795,
+				y=320
 			},
 			["InfernalistFrameSmallAllocated"]={
-				h=164,
-				w=160,
-				x=960,
-				y=328
+				h=160,
+				w=159,
+				x=954,
+				y=320
 			},
 			["InfernalistFrameSmallCanAllocate"]={
-				h=164,
-				w=160,
-				x=1120,
-				y=328
+				h=160,
+				w=159,
+				x=1113,
+				y=320
 			},
 			["InfernalistFrameSmallNormal"]={
-				h=164,
-				w=160,
-				x=1280,
-				y=328
+				h=160,
+				w=159,
+				x=1272,
+				y=320
 			},
 			["InvokerFrameSmallAllocated"]={
-				h=164,
-				w=160,
+				h=160,
+				w=159,
 				x=0,
-				y=492
+				y=480
 			},
 			["InvokerFrameSmallCanAllocate"]={
-				h=164,
-				w=160,
-				x=160,
-				y=492
+				h=160,
+				w=159,
+				x=159,
+				y=480
 			},
 			["InvokerFrameSmallNormal"]={
-				h=164,
-				w=160,
-				x=320,
-				y=492
+				h=160,
+				w=159,
+				x=318,
+				y=480
 			},
 			["LichFrameSmallAllocated"]={
-				h=164,
-				w=160,
-				x=480,
-				y=492
+				h=160,
+				w=159,
+				x=477,
+				y=480
 			},
 			["LichFrameSmallCanAllocate"]={
-				h=164,
-				w=160,
-				x=640,
-				y=492
+				h=160,
+				w=159,
+				x=636,
+				y=480
 			},
 			["LichFrameSmallNormal"]={
-				h=164,
-				w=160,
-				x=800,
-				y=492
+				h=160,
+				w=159,
+				x=795,
+				y=480
 			},
 			["Martial ArtistFrameSmallAllocated"]={
-				h=164,
-				w=160,
-				x=960,
-				y=492
+				h=160,
+				w=159,
+				x=954,
+				y=480
 			},
 			["Martial ArtistFrameSmallCanAllocate"]={
-				h=164,
-				w=160,
-				x=1120,
-				y=492
+				h=160,
+				w=159,
+				x=1113,
+				y=480
 			},
 			["Martial ArtistFrameSmallNormal"]={
-				h=164,
-				w=160,
-				x=1280,
-				y=492
+				h=160,
+				w=159,
+				x=1272,
+				y=480
 			},
 			["OracleFrameSmallAllocated"]={
-				h=164,
-				w=160,
+				h=160,
+				w=159,
 				x=0,
-				y=656
+				y=640
 			},
 			["OracleFrameSmallCanAllocate"]={
-				h=164,
-				w=160,
-				x=160,
-				y=656
+				h=160,
+				w=159,
+				x=159,
+				y=640
 			},
 			["OracleFrameSmallNormal"]={
-				h=164,
-				w=160,
-				x=320,
-				y=656
+				h=160,
+				w=159,
+				x=318,
+				y=640
 			},
 			["PathfinderFrameSmallAllocated"]={
-				h=164,
-				w=160,
-				x=480,
-				y=656
+				h=160,
+				w=159,
+				x=477,
+				y=640
 			},
 			["PathfinderFrameSmallCanAllocate"]={
-				h=164,
-				w=160,
-				x=640,
-				y=656
+				h=160,
+				w=159,
+				x=636,
+				y=640
 			},
 			["PathfinderFrameSmallNormal"]={
-				h=164,
-				w=160,
-				x=800,
-				y=656
+				h=160,
+				w=159,
+				x=795,
+				y=640
 			},
 			["RitualistFrameSmallAllocated"]={
-				h=164,
-				w=160,
-				x=960,
-				y=656
+				h=160,
+				w=159,
+				x=954,
+				y=640
 			},
 			["RitualistFrameSmallCanAllocate"]={
-				h=164,
-				w=160,
-				x=1120,
-				y=656
+				h=160,
+				w=159,
+				x=1113,
+				y=640
 			},
 			["RitualistFrameSmallNormal"]={
-				h=164,
-				w=160,
-				x=1280,
-				y=656
+				h=160,
+				w=159,
+				x=1272,
+				y=640
 			},
 			["ShamanFrameSmallAllocated"]={
-				h=164,
-				w=160,
+				h=160,
+				w=159,
 				x=0,
-				y=820
+				y=800
 			},
 			["ShamanFrameSmallCanAllocate"]={
-				h=164,
-				w=160,
-				x=160,
-				y=820
+				h=160,
+				w=159,
+				x=159,
+				y=800
 			},
 			["ShamanFrameSmallNormal"]={
-				h=164,
-				w=160,
-				x=320,
-				y=820
+				h=160,
+				w=159,
+				x=318,
+				y=800
 			},
 			["Smith of KitavaFrameSmallAllocated"]={
-				h=164,
-				w=160,
-				x=480,
-				y=820
+				h=160,
+				w=159,
+				x=477,
+				y=800
 			},
 			["Smith of KitavaFrameSmallCanAllocate"]={
-				h=164,
-				w=160,
-				x=640,
-				y=820
+				h=160,
+				w=159,
+				x=636,
+				y=800
 			},
 			["Smith of KitavaFrameSmallNormal"]={
-				h=164,
-				w=160,
-				x=800,
-				y=820
+				h=160,
+				w=159,
+				x=795,
+				y=800
 			},
 			["Spirit WalkerFrameSmallAllocated"]={
-				h=164,
-				w=160,
-				x=960,
-				y=820
+				h=160,
+				w=159,
+				x=954,
+				y=800
 			},
 			["Spirit WalkerFrameSmallCanAllocate"]={
-				h=164,
-				w=160,
-				x=1120,
-				y=820
+				h=160,
+				w=159,
+				x=1113,
+				y=800
 			},
 			["Spirit WalkerFrameSmallNormal"]={
-				h=164,
-				w=160,
-				x=1280,
-				y=820
+				h=160,
+				w=159,
+				x=1272,
+				y=800
 			},
 			["StormweaverFrameSmallAllocated"]={
-				h=164,
-				w=160,
+				h=160,
+				w=159,
 				x=0,
-				y=984
+				y=960
 			},
 			["StormweaverFrameSmallCanAllocate"]={
-				h=164,
-				w=160,
-				x=160,
-				y=984
+				h=160,
+				w=159,
+				x=159,
+				y=960
 			},
 			["StormweaverFrameSmallNormal"]={
-				h=164,
-				w=160,
-				x=320,
-				y=984
+				h=160,
+				w=159,
+				x=318,
+				y=960
 			},
 			["TacticianFrameSmallAllocated"]={
-				h=164,
-				w=160,
-				x=480,
-				y=984
+				h=160,
+				w=159,
+				x=477,
+				y=960
 			},
 			["TacticianFrameSmallCanAllocate"]={
-				h=164,
-				w=160,
-				x=640,
-				y=984
+				h=160,
+				w=159,
+				x=636,
+				y=960
 			},
 			["TacticianFrameSmallNormal"]={
-				h=164,
-				w=160,
-				x=800,
-				y=984
+				h=160,
+				w=159,
+				x=795,
+				y=960
 			},
 			["TitanFrameSmallAllocated"]={
-				h=164,
-				w=160,
-				x=960,
-				y=984
+				h=160,
+				w=159,
+				x=954,
+				y=960
 			},
 			["TitanFrameSmallCanAllocate"]={
-				h=164,
-				w=160,
-				x=1120,
-				y=984
+				h=160,
+				w=159,
+				x=1113,
+				y=960
 			},
 			["TitanFrameSmallNormal"]={
-				h=164,
-				w=160,
-				x=1280,
-				y=984
+				h=160,
+				w=159,
+				x=1272,
+				y=960
 			},
 			["WarbringerFrameSmallAllocated"]={
-				h=164,
-				w=160,
+				h=160,
+				w=159,
 				x=0,
-				y=1148
+				y=1120
 			},
 			["WarbringerFrameSmallCanAllocate"]={
-				h=164,
-				w=160,
-				x=160,
-				y=1148
+				h=160,
+				w=159,
+				x=159,
+				y=1120
 			},
 			["WarbringerFrameSmallNormal"]={
-				h=164,
-				w=160,
-				x=320,
-				y=1148
+				h=160,
+				w=159,
+				x=318,
+				y=1120
 			},
 			["WitchhunterFrameSmallAllocated"]={
-				h=164,
-				w=160,
-				x=480,
-				y=1148
+				h=160,
+				w=159,
+				x=477,
+				y=1120
 			},
 			["WitchhunterFrameSmallCanAllocate"]={
-				h=164,
-				w=160,
-				x=640,
-				y=1148
+				h=160,
+				w=159,
+				x=636,
+				y=1120
 			},
 			["WitchhunterFrameSmallNormal"]={
-				h=164,
-				w=160,
-				x=800,
-				y=1148
+				h=160,
+				w=159,
+				x=795,
+				y=1120
 			},
 		},
-		["group-background_208_208_BC7.png"]={
+		["group-background_216_216_BC7.png"]={
 			["Abyssal LichFrameLargeAllocated"]={
-				h=208,
-				w=208,
+				h=204,
+				w=206,
 				x=0,
 				y=0
 			},
 			["Abyssal LichFrameLargeCanAllocate"]={
-				h=208,
-				w=208,
-				x=208,
+				h=204,
+				w=206,
+				x=206,
 				y=0
 			},
 			["Abyssal LichFrameLargeNormal"]={
-				h=208,
-				w=208,
-				x=416,
+				h=204,
+				w=206,
+				x=412,
 				y=0
 			},
 			["Acolyte of ChayulaFrameLargeAllocated"]={
-				h=208,
-				w=208,
-				x=624,
+				h=204,
+				w=206,
+				x=618,
 				y=0
 			},
 			["Acolyte of ChayulaFrameLargeCanAllocate"]={
-				h=208,
-				w=208,
-				x=832,
+				h=204,
+				w=206,
+				x=824,
 				y=0
 			},
 			["Acolyte of ChayulaFrameLargeNormal"]={
-				h=208,
-				w=208,
-				x=1040,
+				h=204,
+				w=206,
+				x=1030,
 				y=0
 			},
 			["AmazonFrameLargeAllocated"]={
-				h=208,
-				w=208,
-				x=1248,
+				h=204,
+				w=206,
+				x=1236,
 				y=0
 			},
 			["AmazonFrameLargeCanAllocate"]={
-				h=208,
-				w=208,
-				x=1456,
+				h=204,
+				w=206,
+				x=1442,
 				y=0
 			},
 			["AmazonFrameLargeNormal"]={
-				h=208,
-				w=208,
-				x=1664,
+				h=204,
+				w=206,
+				x=1648,
 				y=0
 			},
 			["Blood MageFrameLargeAllocated"]={
-				h=208,
-				w=208,
+				h=204,
+				w=206,
 				x=0,
-				y=208
+				y=204
 			},
 			["Blood MageFrameLargeCanAllocate"]={
-				h=208,
-				w=208,
-				x=208,
-				y=208
+				h=204,
+				w=206,
+				x=206,
+				y=204
 			},
 			["Blood MageFrameLargeNormal"]={
-				h=208,
-				w=208,
-				x=416,
-				y=208
+				h=204,
+				w=206,
+				x=412,
+				y=204
 			},
 			["ChronomancerFrameLargeAllocated"]={
-				h=208,
-				w=208,
-				x=624,
-				y=208
+				h=204,
+				w=206,
+				x=618,
+				y=204
 			},
 			["ChronomancerFrameLargeCanAllocate"]={
-				h=208,
-				w=208,
-				x=832,
-				y=208
+				h=204,
+				w=206,
+				x=824,
+				y=204
 			},
 			["ChronomancerFrameLargeNormal"]={
-				h=208,
-				w=208,
-				x=1040,
-				y=208
+				h=204,
+				w=206,
+				x=1030,
+				y=204
 			},
 			["DeadeyeFrameLargeAllocated"]={
-				h=208,
-				w=208,
-				x=1248,
-				y=208
+				h=204,
+				w=206,
+				x=1236,
+				y=204
 			},
 			["DeadeyeFrameLargeCanAllocate"]={
-				h=208,
-				w=208,
-				x=1456,
-				y=208
+				h=204,
+				w=206,
+				x=1442,
+				y=204
 			},
 			["DeadeyeFrameLargeNormal"]={
-				h=208,
-				w=208,
-				x=1664,
-				y=208
+				h=204,
+				w=206,
+				x=1648,
+				y=204
 			},
 			["Disciple of VarashtaFrameLargeAllocated"]={
-				h=208,
-				w=208,
+				h=204,
+				w=206,
 				x=0,
-				y=416
+				y=408
 			},
 			["Disciple of VarashtaFrameLargeCanAllocate"]={
-				h=208,
-				w=208,
-				x=208,
-				y=416
+				h=204,
+				w=206,
+				x=206,
+				y=408
 			},
 			["Disciple of VarashtaFrameLargeNormal"]={
-				h=208,
-				w=208,
-				x=416,
-				y=416
+				h=204,
+				w=206,
+				x=412,
+				y=408
 			},
 			["Gemling LegionnaireFrameLargeAllocated"]={
-				h=208,
-				w=208,
-				x=624,
-				y=416
+				h=204,
+				w=206,
+				x=618,
+				y=408
 			},
 			["Gemling LegionnaireFrameLargeCanAllocate"]={
-				h=208,
-				w=208,
-				x=832,
-				y=416
+				h=204,
+				w=206,
+				x=824,
+				y=408
 			},
 			["Gemling LegionnaireFrameLargeNormal"]={
-				h=208,
-				w=208,
-				x=1040,
-				y=416
+				h=204,
+				w=206,
+				x=1030,
+				y=408
 			},
 			["InfernalistFrameLargeAllocated"]={
-				h=208,
-				w=208,
-				x=1248,
-				y=416
+				h=204,
+				w=206,
+				x=1236,
+				y=408
 			},
 			["InfernalistFrameLargeCanAllocate"]={
-				h=208,
-				w=208,
-				x=1456,
-				y=416
+				h=204,
+				w=206,
+				x=1442,
+				y=408
 			},
 			["InfernalistFrameLargeNormal"]={
-				h=208,
-				w=208,
-				x=1664,
-				y=416
+				h=204,
+				w=206,
+				x=1648,
+				y=408
 			},
 			["InvokerFrameLargeAllocated"]={
-				h=208,
-				w=208,
+				h=204,
+				w=206,
 				x=0,
-				y=624
+				y=612
 			},
 			["InvokerFrameLargeCanAllocate"]={
-				h=208,
-				w=208,
-				x=208,
-				y=624
+				h=204,
+				w=206,
+				x=206,
+				y=612
 			},
 			["InvokerFrameLargeNormal"]={
-				h=208,
-				w=208,
-				x=416,
-				y=624
+				h=204,
+				w=206,
+				x=412,
+				y=612
 			},
 			["LichFrameLargeAllocated"]={
-				h=208,
-				w=208,
-				x=624,
-				y=624
+				h=204,
+				w=206,
+				x=618,
+				y=612
 			},
 			["LichFrameLargeCanAllocate"]={
-				h=208,
-				w=208,
-				x=832,
-				y=624
+				h=204,
+				w=206,
+				x=824,
+				y=612
 			},
 			["LichFrameLargeNormal"]={
-				h=208,
-				w=208,
-				x=1040,
-				y=624
+				h=204,
+				w=206,
+				x=1030,
+				y=612
 			},
 			["Martial ArtistFrameLargeAllocated"]={
-				h=208,
-				w=208,
-				x=1248,
-				y=624
+				h=204,
+				w=206,
+				x=1236,
+				y=612
 			},
 			["Martial ArtistFrameLargeCanAllocate"]={
-				h=208,
-				w=208,
-				x=1456,
-				y=624
+				h=204,
+				w=206,
+				x=1442,
+				y=612
 			},
 			["Martial ArtistFrameLargeNormal"]={
-				h=208,
-				w=208,
-				x=1664,
-				y=624
+				h=204,
+				w=206,
+				x=1648,
+				y=612
 			},
 			["OracleFrameLargeAllocated"]={
-				h=208,
-				w=208,
+				h=204,
+				w=206,
 				x=0,
-				y=832
+				y=816
 			},
 			["OracleFrameLargeCanAllocate"]={
-				h=208,
-				w=208,
-				x=208,
-				y=832
+				h=204,
+				w=206,
+				x=206,
+				y=816
 			},
 			["OracleFrameLargeNormal"]={
-				h=208,
-				w=208,
-				x=416,
-				y=832
+				h=204,
+				w=206,
+				x=412,
+				y=816
 			},
 			["PathfinderFrameLargeAllocated"]={
-				h=208,
-				w=208,
-				x=624,
-				y=832
+				h=204,
+				w=206,
+				x=618,
+				y=816
 			},
 			["PathfinderFrameLargeCanAllocate"]={
-				h=208,
-				w=208,
-				x=832,
-				y=832
+				h=204,
+				w=206,
+				x=824,
+				y=816
 			},
 			["PathfinderFrameLargeNormal"]={
-				h=208,
-				w=208,
-				x=1040,
-				y=832
+				h=204,
+				w=206,
+				x=1030,
+				y=816
 			},
 			["RitualistFrameLargeAllocated"]={
-				h=208,
-				w=208,
-				x=1248,
-				y=832
+				h=204,
+				w=206,
+				x=1236,
+				y=816
 			},
 			["RitualistFrameLargeCanAllocate"]={
-				h=208,
-				w=208,
-				x=1456,
-				y=832
+				h=204,
+				w=206,
+				x=1442,
+				y=816
 			},
 			["RitualistFrameLargeNormal"]={
-				h=208,
-				w=208,
-				x=1664,
-				y=832
+				h=204,
+				w=206,
+				x=1648,
+				y=816
 			},
 			["ShamanFrameLargeAllocated"]={
-				h=208,
-				w=208,
+				h=204,
+				w=206,
 				x=0,
-				y=1040
+				y=1020
 			},
 			["ShamanFrameLargeCanAllocate"]={
-				h=208,
-				w=208,
-				x=208,
-				y=1040
+				h=204,
+				w=206,
+				x=206,
+				y=1020
 			},
 			["ShamanFrameLargeNormal"]={
-				h=208,
-				w=208,
-				x=416,
-				y=1040
+				h=204,
+				w=206,
+				x=412,
+				y=1020
 			},
 			["Smith of KitavaFrameLargeAllocated"]={
-				h=208,
-				w=208,
-				x=624,
-				y=1040
+				h=204,
+				w=206,
+				x=618,
+				y=1020
 			},
 			["Smith of KitavaFrameLargeCanAllocate"]={
-				h=208,
-				w=208,
-				x=832,
-				y=1040
+				h=204,
+				w=206,
+				x=824,
+				y=1020
 			},
 			["Smith of KitavaFrameLargeNormal"]={
-				h=208,
-				w=208,
-				x=1040,
-				y=1040
+				h=204,
+				w=206,
+				x=1030,
+				y=1020
 			},
 			["Spirit WalkerFrameLargeAllocated"]={
-				h=208,
-				w=208,
-				x=1248,
-				y=1040
+				h=204,
+				w=206,
+				x=1236,
+				y=1020
 			},
 			["Spirit WalkerFrameLargeCanAllocate"]={
-				h=208,
-				w=208,
-				x=1456,
-				y=1040
+				h=204,
+				w=206,
+				x=1442,
+				y=1020
 			},
 			["Spirit WalkerFrameLargeNormal"]={
-				h=208,
-				w=208,
-				x=1664,
-				y=1040
+				h=204,
+				w=206,
+				x=1648,
+				y=1020
 			},
 			["StormweaverFrameLargeAllocated"]={
-				h=208,
-				w=208,
+				h=204,
+				w=206,
 				x=0,
-				y=1248
+				y=1224
 			},
 			["StormweaverFrameLargeCanAllocate"]={
-				h=208,
-				w=208,
-				x=208,
-				y=1248
+				h=204,
+				w=206,
+				x=206,
+				y=1224
 			},
 			["StormweaverFrameLargeNormal"]={
-				h=208,
-				w=208,
-				x=416,
-				y=1248
+				h=204,
+				w=206,
+				x=412,
+				y=1224
 			},
 			["TacticianFrameLargeAllocated"]={
-				h=208,
-				w=208,
-				x=624,
-				y=1248
+				h=204,
+				w=206,
+				x=618,
+				y=1224
 			},
 			["TacticianFrameLargeCanAllocate"]={
-				h=208,
-				w=208,
-				x=832,
-				y=1248
+				h=204,
+				w=206,
+				x=824,
+				y=1224
 			},
 			["TacticianFrameLargeNormal"]={
-				h=208,
-				w=208,
-				x=1040,
-				y=1248
+				h=204,
+				w=206,
+				x=1030,
+				y=1224
 			},
 			["TitanFrameLargeAllocated"]={
-				h=208,
-				w=208,
-				x=1248,
-				y=1248
+				h=204,
+				w=206,
+				x=1236,
+				y=1224
 			},
 			["TitanFrameLargeCanAllocate"]={
-				h=208,
-				w=208,
-				x=1456,
-				y=1248
+				h=204,
+				w=206,
+				x=1442,
+				y=1224
 			},
 			["TitanFrameLargeNormal"]={
-				h=208,
-				w=208,
-				x=1664,
-				y=1248
+				h=204,
+				w=206,
+				x=1648,
+				y=1224
 			},
 			["WarbringerFrameLargeAllocated"]={
-				h=208,
-				w=208,
+				h=204,
+				w=206,
 				x=0,
-				y=1456
+				y=1428
 			},
 			["WarbringerFrameLargeCanAllocate"]={
-				h=208,
-				w=208,
-				x=208,
-				y=1456
+				h=204,
+				w=206,
+				x=206,
+				y=1428
 			},
 			["WarbringerFrameLargeNormal"]={
-				h=208,
-				w=208,
-				x=416,
-				y=1456
+				h=204,
+				w=206,
+				x=412,
+				y=1428
 			},
 			["WitchhunterFrameLargeAllocated"]={
-				h=208,
-				w=208,
-				x=624,
-				y=1456
+				h=204,
+				w=206,
+				x=618,
+				y=1428
 			},
 			["WitchhunterFrameLargeCanAllocate"]={
-				h=208,
-				w=208,
-				x=832,
-				y=1456
+				h=204,
+				w=206,
+				x=824,
+				y=1428
 			},
 			["WitchhunterFrameLargeNormal"]={
-				h=208,
-				w=208,
-				x=1040,
-				y=1456
+				h=204,
+				w=206,
+				x=1030,
+				y=1428
 			},
 		},
-		["group-background_220_224_BC7.png"]={
+		["group-background_228_232_BC7.png"]={
 			["KeystoneFrameAllocated"]={
-				h=224,
-				w=220,
+				h=221,
+				w=217,
 				x=0,
 				y=0
 			},
 			["KeystoneFrameCanAllocate"]={
-				h=224,
-				w=220,
-				x=220,
+				h=221,
+				w=217,
+				x=217,
 				y=0
 			},
 			["KeystoneFrameUnallocated"]={
-				h=224,
-				w=220,
+				h=221,
+				w=217,
 				x=0,
-				y=224
+				y=221
 			},
 		},
-		["group-background_360_360_BC7.png"]={
+		["group-background_368_368_BC7.png"]={
 			["PSGroupBackground1"]={
-				h=360,
-				w=360,
+				h=359,
+				w=359,
 				x=0,
 				y=0
 			},
 			["PSGroupBackgroundSmallBlank"]={
-				h=360,
-				w=360,
-				x=360,
+				h=359,
+				w=359,
+				x=359,
 				y=0
 			},
 		},
-		["group-background_468_468_BC7.png"]={
+		["group-background_476_476_BC7.png"]={
 			["PSGroupBackground2"]={
-				h=468,
-				w=468,
+				h=465,
+				w=465,
 				x=0,
 				y=0
 			},
 			["PSGroupBackgroundMediumBlank"]={
-				h=468,
-				w=468,
-				x=468,
+				h=465,
+				w=465,
+				x=465,
 				y=0
 			},
 		},
-		["group-background_528_528_BC7.png"]={
+		["group-background_536_536_BC7.png"]={
 			["PSStartNodeBackgroundInactive"]={
-				h=528,
-				w=528,
+				h=526,
+				w=526,
 				x=0,
 				y=0
 			},
 		},
-		["group-background_740_376_BC7.png"]={
+		["group-background_748_392_BC7.png"]={
 			["PSGroupBackground3"]={
-				h=376,
-				w=740,
+				h=374,
+				w=739,
 				x=0,
 				y=0
 			},
 			["PSGroupBackgroundLargeBlank"]={
-				h=376,
-				w=740,
-				x=740,
+				h=374,
+				w=739,
+				x=739,
 				y=0
 			},
 		},
-		["group-background_92_92_BC7.png"]={
-			["AscendancyMiddle"]={
-				h=92,
-				w=92,
-				x=0,
-				y=0
-			},
-		},
-		["jewel-sockets_152_156_BC7.png"]={
+		["jewel-sockets_160_164_BC7.png"]={
 			["Against the Darkness"]={
-				h=156,
-				w=152,
+				h=152,
+				w=151,
 				x=0,
 				y=0
 			},
 			["Controlled Metamorphosis"]={
-				h=156,
-				w=152,
-				x=152,
+				h=152,
+				w=151,
+				x=151,
 				y=0
 			},
 			["Diamond"]={
-				h=156,
-				w=152,
-				x=304,
+				h=152,
+				w=151,
+				x=302,
 				y=0
 			},
 			["Emerald"]={
-				h=156,
-				w=152,
-				x=456,
+				h=152,
+				w=151,
+				x=453,
 				y=0
 			},
 			["Flesh Crucible"]={
-				h=156,
-				w=152,
-				x=608,
+				h=152,
+				w=151,
+				x=604,
 				y=0
 			},
 			["From Nothing"]={
-				h=156,
-				w=152,
+				h=152,
+				w=151,
 				x=0,
-				y=156
+				y=152
 			},
 			["Heart of the Well"]={
-				h=156,
-				w=152,
-				x=152,
-				y=156
+				h=152,
+				w=151,
+				x=151,
+				y=152
 			},
 			["Heroic Tragedy"]={
-				h=156,
-				w=152,
-				x=304,
-				y=156
+				h=152,
+				w=151,
+				x=302,
+				y=152
 			},
 			["Megalomaniac"]={
-				h=156,
-				w=152,
-				x=456,
-				y=156
+				h=152,
+				w=151,
+				x=453,
+				y=152
 			},
 			["Prism of Belief"]={
-				h=156,
-				w=152,
-				x=608,
-				y=156
+				h=152,
+				w=151,
+				x=604,
+				y=152
 			},
 			["Ruby"]={
-				h=156,
-				w=152,
+				h=152,
+				w=151,
 				x=0,
-				y=312
+				y=304
 			},
 			["Sapphire"]={
-				h=156,
-				w=152,
-				x=152,
-				y=312
+				h=152,
+				w=151,
+				x=151,
+				y=304
 			},
 			["The Adorned"]={
-				h=156,
-				w=152,
-				x=304,
-				y=312
+				h=152,
+				w=151,
+				x=302,
+				y=304
 			},
 			["Time-Lost Diamond"]={
-				h=156,
-				w=152,
-				x=456,
-				y=312
+				h=152,
+				w=151,
+				x=453,
+				y=304
 			},
 			["Time-Lost Emerald"]={
-				h=156,
-				w=152,
-				x=608,
-				y=312
+				h=152,
+				w=151,
+				x=604,
+				y=304
 			},
 			["Time-Lost Ruby"]={
-				h=156,
-				w=152,
+				h=152,
+				w=151,
 				x=0,
-				y=468
+				y=456
 			},
 			["Time-Lost Sapphire"]={
-				h=156,
-				w=152,
-				x=152,
-				y=468
+				h=152,
+				w=151,
+				x=151,
+				y=456
 			},
 			["Timeless Jewel"]={
-				h=156,
-				w=152,
-				x=304,
-				y=468
+				h=152,
+				w=151,
+				x=302,
+				y=456
 			},
 			["Undying Hate"]={
-				h=156,
-				w=152,
-				x=456,
-				y=468
+				h=152,
+				w=151,
+				x=453,
+				y=456
 			},
 			["Voices"]={
-				h=156,
-				w=152,
-				x=608,
-				y=468
+				h=152,
+				w=151,
+				x=604,
+				y=456
 			},
 		},
-		["legion_1024_1024_BC7.png"]={
+		["legion_1032_1032_BC7.png"]={
 			["art/textures/interface/2d/2dart/uiimages/ingame/abyss/abysspassiveskillscreenjewelcircle1.dds"]={
-				h=1024,
-				w=1024,
+				h=1023,
+				w=1023,
 				x=0,
 				y=0
 			},
@@ -3057,78 +3049,78 @@ return {
 				y=640
 			},
 		},
-		["legion_564_564_BC7.png"]={
+		["legion_572_572_BC7.png"]={
 			["art/textures/interface/2d/2dart/uiimages/ingame/passiveskillscreeneternalempirejewelcircle1.dds"]={
-				h=564,
-				w=564,
+				h=562,
+				w=562,
 				x=0,
 				y=0
 			},
 			["art/textures/interface/2d/2dart/uiimages/ingame/passiveskillscreeneternalempirejewelcircle2.dds"]={
-				h=564,
-				w=564,
-				x=564,
+				h=562,
+				w=562,
+				x=562,
 				y=0
 			},
 			["art/textures/interface/2d/2dart/uiimages/ingame/passiveskillscreenkalguuranjewelcircle1.dds"]={
-				h=564,
-				w=564,
-				x=1128,
+				h=562,
+				w=562,
+				x=1124,
 				y=0
 			},
 			["art/textures/interface/2d/2dart/uiimages/ingame/passiveskillscreenkalguuranjewelcircle2.dds"]={
-				h=564,
-				w=564,
-				x=1692,
+				h=562,
+				w=562,
+				x=1686,
 				y=0
 			},
 			["art/textures/interface/2d/2dart/uiimages/ingame/passiveskillscreenkaruijewelcircle1.dds"]={
-				h=564,
-				w=564,
+				h=562,
+				w=562,
 				x=0,
-				y=564
+				y=562
 			},
 			["art/textures/interface/2d/2dart/uiimages/ingame/passiveskillscreenkaruijewelcircle2.dds"]={
-				h=564,
-				w=564,
-				x=564,
-				y=564
+				h=562,
+				w=562,
+				x=562,
+				y=562
 			},
 			["art/textures/interface/2d/2dart/uiimages/ingame/passiveskillscreenmarakethjewelcircle1.dds"]={
-				h=564,
-				w=564,
-				x=1128,
-				y=564
+				h=562,
+				w=562,
+				x=1124,
+				y=562
 			},
 			["art/textures/interface/2d/2dart/uiimages/ingame/passiveskillscreenmarakethjewelcircle2.dds"]={
-				h=564,
-				w=564,
-				x=1692,
-				y=564
+				h=562,
+				w=562,
+				x=1686,
+				y=562
 			},
 			["art/textures/interface/2d/2dart/uiimages/ingame/passiveskillscreentemplarjewelcircle1.dds"]={
-				h=564,
-				w=564,
+				h=562,
+				w=562,
 				x=0,
-				y=1128
+				y=1124
 			},
 			["art/textures/interface/2d/2dart/uiimages/ingame/passiveskillscreentemplarjewelcircle2.dds"]={
-				h=564,
-				w=564,
-				x=564,
-				y=1128
+				h=562,
+				w=562,
+				x=562,
+				y=1124
 			},
 			["art/textures/interface/2d/2dart/uiimages/ingame/passiveskillscreenvaaljewelcircle1.dds"]={
-				h=564,
-				w=564,
-				x=1128,
-				y=1128
+				h=562,
+				w=562,
+				x=1124,
+				y=1124
 			},
 			["art/textures/interface/2d/2dart/uiimages/ingame/passiveskillscreenvaaljewelcircle2.dds"]={
-				h=564,
-				w=564,
-				x=1692,
-				y=1128
+				h=562,
+				w=562,
+				x=1686,
+				y=1124
 			},
 		},
 		["legion_64_64_BC1.png"]={
@@ -3163,366 +3155,366 @@ return {
 				y=64
 			},
 		},
-		["mastery-active-effect_776_768_BC7.png"]={
+		["mastery-active-effect_784_776_BC7.png"]={
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAccuracyPattern"]={
-				h=768,
-				w=776,
+				h=766,
+				w=774,
 				x=0,
 				y=0
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryArmourAndEnergyShieldPattern"]={
-				h=768,
-				w=776,
-				x=776,
+				h=766,
+				w=774,
+				x=774,
 				y=0
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryArmourAndEvasionPattern"]={
-				h=768,
-				w=776,
-				x=1552,
+				h=766,
+				w=774,
+				x=1548,
 				y=0
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryArmourPattern"]={
-				h=768,
-				w=776,
-				x=2328,
+				h=766,
+				w=774,
+				x=2322,
 				y=0
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAttackPattern"]={
-				h=768,
-				w=776,
-				x=3104,
+				h=766,
+				w=774,
+				x=3096,
 				y=0
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAttributesPattern"]={
-				h=768,
-				w=776,
-				x=3880,
+				h=766,
+				w=774,
+				x=3870,
 				y=0
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryAxePattern"]={
-				h=768,
-				w=776,
-				x=4656,
+				h=766,
+				w=774,
+				x=4644,
 				y=0
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBannerPattern"]={
-				h=768,
-				w=776,
-				x=5432,
+				h=766,
+				w=774,
+				x=5418,
 				y=0
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBleedingPattern"]={
-				h=768,
-				w=776,
+				h=766,
+				w=774,
 				x=0,
-				y=768
+				y=766
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBlindPattern"]={
-				h=768,
-				w=776,
-				x=776,
-				y=768
+				h=766,
+				w=774,
+				x=774,
+				y=766
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBlockPattern"]={
-				h=768,
-				w=776,
-				x=1552,
-				y=768
+				h=766,
+				w=774,
+				x=1548,
+				y=766
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBowPattern"]={
-				h=768,
-				w=776,
-				x=2328,
-				y=768
+				h=766,
+				w=774,
+				x=2322,
+				y=766
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBrandPattern"]={
-				h=768,
-				w=776,
-				x=3104,
-				y=768
+				h=766,
+				w=774,
+				x=3096,
+				y=766
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryBucklersPattern"]={
-				h=768,
-				w=776,
-				x=3880,
-				y=768
+				h=766,
+				w=774,
+				x=3870,
+				y=766
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryCasterPattern"]={
-				h=768,
-				w=776,
-				x=4656,
-				y=768
+				h=766,
+				w=774,
+				x=4644,
+				y=766
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryChaosPattern"]={
-				h=768,
-				w=776,
-				x=5432,
-				y=768
+				h=766,
+				w=774,
+				x=5418,
+				y=766
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryChargesPattern"]={
-				h=768,
-				w=776,
+				h=766,
+				w=774,
 				x=0,
-				y=1536
+				y=1532
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryCharmsPattern"]={
-				h=768,
-				w=776,
-				x=776,
-				y=1536
+				h=766,
+				w=774,
+				x=774,
+				y=1532
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryColdPattern"]={
-				h=768,
-				w=776,
-				x=1552,
-				y=1536
+				h=766,
+				w=774,
+				x=1548,
+				y=1532
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryCompanionsPattern"]={
-				h=768,
-				w=776,
-				x=2328,
-				y=1536
+				h=766,
+				w=774,
+				x=2322,
+				y=1532
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryCriticalsPattern"]={
-				h=768,
-				w=776,
-				x=3104,
-				y=1536
+				h=766,
+				w=774,
+				x=3096,
+				y=1532
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryCursePattern"]={
-				h=768,
-				w=776,
-				x=3880,
-				y=1536
+				h=766,
+				w=774,
+				x=3870,
+				y=1532
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryDamageOverTimePattern"]={
-				h=768,
-				w=776,
-				x=4656,
-				y=1536
+				h=766,
+				w=774,
+				x=4644,
+				y=1532
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryDualWieldPattern"]={
-				h=768,
-				w=776,
-				x=5432,
-				y=1536
+				h=766,
+				w=774,
+				x=5418,
+				y=1532
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryDurationPattern"]={
-				h=768,
-				w=776,
+				h=766,
+				w=774,
 				x=0,
-				y=2304
+				y=2298
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryElementalPattern"]={
-				h=768,
-				w=776,
-				x=776,
-				y=2304
+				h=766,
+				w=774,
+				x=774,
+				y=2298
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryEnergyPattern"]={
-				h=768,
-				w=776,
-				x=1552,
-				y=2304
+				h=766,
+				w=774,
+				x=1548,
+				y=2298
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryEvasionAndEnergyShieldPattern"]={
-				h=768,
-				w=776,
-				x=2328,
-				y=2304
+				h=766,
+				w=774,
+				x=2322,
+				y=2298
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryEvasionPattern"]={
-				h=768,
-				w=776,
-				x=3104,
-				y=2304
+				h=766,
+				w=774,
+				x=3096,
+				y=2298
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryFirePattern"]={
-				h=768,
-				w=776,
-				x=3880,
-				y=2304
+				h=766,
+				w=774,
+				x=3870,
+				y=2298
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryFlaskPattern"]={
-				h=768,
-				w=776,
-				x=4656,
-				y=2304
+				h=766,
+				w=774,
+				x=4644,
+				y=2298
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryFortifyPattern"]={
-				h=768,
-				w=776,
-				x=5432,
-				y=2304
+				h=766,
+				w=774,
+				x=5418,
+				y=2298
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryImpalePattern"]={
-				h=768,
-				w=776,
+				h=766,
+				w=774,
 				x=0,
-				y=3072
+				y=3064
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryInstillationsPattern"]={
-				h=768,
-				w=776,
-				x=776,
-				y=3072
+				h=766,
+				w=774,
+				x=774,
+				y=3064
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryLeechPattern"]={
-				h=768,
-				w=776,
-				x=1552,
-				y=3072
+				h=766,
+				w=774,
+				x=1548,
+				y=3064
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryLifePattern"]={
-				h=768,
-				w=776,
-				x=2328,
-				y=3072
+				h=766,
+				w=774,
+				x=2322,
+				y=3064
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryLightningPattern"]={
-				h=768,
-				w=776,
-				x=3104,
-				y=3072
+				h=766,
+				w=774,
+				x=3096,
+				y=3064
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryLinkPattern"]={
-				h=768,
-				w=776,
-				x=3880,
-				y=3072
+				h=766,
+				w=774,
+				x=3870,
+				y=3064
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryMacePattern"]={
-				h=768,
-				w=776,
-				x=4656,
-				y=3072
+				h=766,
+				w=774,
+				x=4644,
+				y=3064
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryManaPattern"]={
-				h=768,
-				w=776,
-				x=5432,
-				y=3072
+				h=766,
+				w=774,
+				x=5418,
+				y=3064
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryMarkPattern"]={
-				h=768,
-				w=776,
+				h=766,
+				w=774,
 				x=0,
-				y=3840
+				y=3830
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryMinionDefencePattern"]={
-				h=768,
-				w=776,
-				x=776,
-				y=3840
+				h=766,
+				w=774,
+				x=774,
+				y=3830
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryMinionOffencePattern"]={
-				h=768,
-				w=776,
-				x=1552,
-				y=3840
+				h=766,
+				w=774,
+				x=1548,
+				y=3830
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryPhysicalPattern"]={
-				h=768,
-				w=776,
-				x=2328,
-				y=3840
+				h=766,
+				w=774,
+				x=2322,
+				y=3830
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryPoisonPattern"]={
-				h=768,
-				w=776,
-				x=3104,
-				y=3840
+				h=766,
+				w=774,
+				x=3096,
+				y=3830
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryProjectilePattern"]={
-				h=768,
-				w=776,
-				x=3880,
-				y=3840
+				h=766,
+				w=774,
+				x=3870,
+				y=3830
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryRecoveryPattern"]={
-				h=768,
-				w=776,
-				x=4656,
-				y=3840
+				h=766,
+				w=774,
+				x=4644,
+				y=3830
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryReservationPattern"]={
-				h=768,
-				w=776,
-				x=5432,
-				y=3840
+				h=766,
+				w=774,
+				x=5418,
+				y=3830
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryResistancesAndAilmentProtectionPattern"]={
-				h=768,
-				w=776,
+				h=766,
+				w=774,
 				x=0,
-				y=4608
+				y=4596
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryShieldPattern"]={
-				h=768,
-				w=776,
-				x=776,
-				y=4608
+				h=766,
+				w=774,
+				x=774,
+				y=4596
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasterySpearsPattern"]={
-				h=768,
-				w=776,
-				x=1552,
-				y=4608
+				h=766,
+				w=774,
+				x=1548,
+				y=4596
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasterySpellSuppressionPattern"]={
-				h=768,
-				w=776,
-				x=2328,
-				y=4608
+				h=766,
+				w=774,
+				x=2322,
+				y=4596
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryStaffPattern"]={
-				h=768,
-				w=776,
-				x=3104,
-				y=4608
+				h=766,
+				w=774,
+				x=3096,
+				y=4596
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryStunPattern"]={
-				h=768,
-				w=776,
-				x=3880,
-				y=4608
+				h=766,
+				w=774,
+				x=3870,
+				y=4596
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasterySwordPattern"]={
-				h=768,
-				w=776,
-				x=4656,
-				y=4608
+				h=766,
+				w=774,
+				x=4644,
+				y=4596
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryThornsPattern"]={
-				h=768,
-				w=776,
-				x=5432,
-				y=4608
+				h=766,
+				w=774,
+				x=5418,
+				y=4596
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryTotemPattern"]={
-				h=768,
-				w=776,
+				h=766,
+				w=774,
 				x=0,
-				y=5376
+				y=5362
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryTrapsPattern"]={
-				h=768,
-				w=776,
-				x=776,
-				y=5376
+				h=766,
+				w=774,
+				x=774,
+				y=5362
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryTwoHandsPattern"]={
-				h=768,
-				w=776,
-				x=1552,
-				y=5376
+				h=766,
+				w=774,
+				x=1548,
+				y=5362
 			},
 			["Art/2DArt/UIImages/InGame/PassiveMastery/MasteryBackgroundGraphic/MasteryWarcryPattern"]={
-				h=768,
-				w=776,
-				x=2328,
-				y=5376
+				h=766,
+				w=774,
+				x=2322,
+				y=5362
 			},
 		},
 		["oils_108_108_RGBA.png"]={
@@ -55778,7 +55770,7 @@ return {
 			},
 			group=1388,
 			icon="Art/2DArt/SkillIcons/passives/CompanionsNode1.dds",
-			name="Defenses and Companion Life",
+			name="Defences and Companion Life",
 			orbit=3,
 			orbitIndex=2,
 			skill=16568,
@@ -92387,7 +92379,7 @@ return {
 			group=1467,
 			icon="Art/2DArt/SkillIcons/passives/trapdamage.dds",
 			isNotable=true,
-			name="Devestating Devices",
+			name="Devastating Devices",
 			orbit=6,
 			orbitIndex=36,
 			skill=37688,
@@ -111660,7 +111652,7 @@ return {
 			},
 			group=935,
 			icon="Art/2DArt/SkillIcons/passives/lifeleech.dds",
-			name="Life Leech. Armour and Evasion while Leeching",
+			name="Life Leech, Armour and Evasion while Leeching",
 			orbit=2,
 			orbitIndex=23,
 			skill=48583,
@@ -129849,7 +129841,7 @@ return {
 			},
 			group=935,
 			icon="Art/2DArt/SkillIcons/passives/lifeleech.dds",
-			name="Life Leech. Armour and Evasion while Leeching",
+			name="Life Leech, Armour and Evasion while Leeching",
 			orbit=2,
 			orbitIndex=19,
 			skill=58783,

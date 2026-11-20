@@ -1248,9 +1248,9 @@ do
         return table.concat(chunks)
     end
 
-    _G.Deflate = function(data, dataLen)
+    _G.Deflate = function(data, isGzip)
         if not data then return nil end
-        dataLen = dataLen or #data
+        local dataLen = #data
         if dataLen == 0 then return nil end
 
         local strm = ffi.new("z_stream")
@@ -1258,11 +1258,13 @@ do
         strm.next_in = ffi.cast("const Bytef*", data)
         strm.avail_in = dataLen
 
-        -- Raw deflate (-MAX_WBITS) to match PoB format
-        local ret = zlib.deflateInit2_(strm, 6, Z_DEFLATED, -MAX_WBITS, 8, 0, zlibVer, streamSize)
+        -- zlib header (MAX_WBITS) like upstream SimpleGraphic; gzip header (MAX_WBITS + 16) when isGzip
+        local windowBits = isGzip and MAX_WBITS + 16 or MAX_WBITS
+        local ret = zlib.deflateInit2_(strm, 6, Z_DEFLATED, windowBits, 8, 0, zlibVer, streamSize)
         if ret ~= Z_OK then return nil end
 
-        local bufSize = tonumber(zlib.compressBound(dataLen))
+        local GZIP_WRAPPER_BYTES = 18
+        local bufSize = tonumber(zlib.compressBound(dataLen)) + GZIP_WRAPPER_BYTES
         local buf = ffi.new("uint8_t[?]", bufSize)
         strm.next_out = ffi.cast("Bytef*", buf)
         strm.avail_out = bufSize

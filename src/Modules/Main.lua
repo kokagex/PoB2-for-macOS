@@ -198,6 +198,7 @@ function main:Init()
 				if ok then
 					newItem = result
 					if newItem.base then
+						itemLib.addRuneforgingBaseVariants(newItem)
 						self.uniqueDB.list[newItem.name] = newItem
 					elseif launch.devMode then
 						ConPrintf("Unique DB unrecognised item of type '%s':\n%s", type, raw)
@@ -214,7 +215,7 @@ function main:Init()
 		ConPrintf("Uniques loaded")
 
 		for _, raw in pairsYield(data.rares) do
-			newItem = new("Item"):Item(raw, "RARE", true)
+			local newItem = new("Item"):Item(raw, "RARE", true)
 			if newItem.base then
 				if newItem.crafted then
 					if newItem.base.implicit and #newItem.implicitModLines == 0 then
@@ -1543,12 +1544,9 @@ end
 
 function main:DrawBackground(viewPort)
 	SetDrawLayer(nil, -100)
-	SetDrawColor(0.5, 0.5, 0.5)
-	if self.tree[latestTreeVersion].assets.Background2 then
-		DrawImage(self.tree[latestTreeVersion].assets.Background2.handle, viewPort.x, viewPort.y, viewPort.width, viewPort.height, 0, 0, viewPort.width / 100, viewPort.height / 100)
-	elseif self.tree[latestTreeVersion].assets.Background1 then
-		DrawImage(self.tree[latestTreeVersion].assets.Background1.handle, viewPort.x, viewPort.y, viewPort.width, viewPort.height, 0, 0, viewPort.width / 100, viewPort.height / 100)
-	end
+	SetDrawColor(8 / 255, 12 / 255, 17 / 255)
+	DrawImage(nil, viewPort.x, viewPort.y, viewPort.width, viewPort.height)
+	SetDrawColor(1, 1, 1, 1)
 	SetDrawLayer(nil, 0)
 end
 

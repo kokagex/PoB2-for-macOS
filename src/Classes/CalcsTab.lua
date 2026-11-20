@@ -44,23 +44,24 @@ function CalcsTabClass:CalcsTab(build)
 	t_insert(self.controls, self.controls.search)
 
 	-- Special section for skill/mode selection
-	self:NewSection(3, "SkillSelect", 1, colorCodes.NORMAL, {{ defaultCollapsed = false, label = "View Skill Details", data = {
-		{ label = "Socket Group", { controlName = "mainSocketGroup",
-			control = new("DropDownControl"):DropDownControl(nil, { 0, 0, 300, 16 }, nil, function(index, value) 
-				self.input.skill_number = index
-				self:AddUndoState()
-				self.build.buildFlag = true
-			end) {
-				tooltipFunc = function(tooltip, mode, index, value)
-					local socketGroup = self.build.skillsTab.socketGroupList[index]
-					if socketGroup and tooltip:CheckForUpdate(socketGroup, self.build.outputRevision) then
-						self.build.skillsTab:AddSocketGroupTooltip(tooltip, socketGroup)
-					end
+	self.socketGroupRow = { label = "Socket Group", { controlName = "mainSocketGroup",
+		control = new("DropDownControl"):DropDownControl(nil, { 0, 0, 300, 16 }, nil, function(index, value)
+			self.input.skill_number = index
+			self:AddUndoState()
+			self.build.buildFlag = true
+		end) {
+			tooltipFunc = function(tooltip, mode, index, value)
+				local socketGroup = self.build.skillsTab.socketGroupList[index]
+				if socketGroup and tooltip:CheckForUpdate(socketGroup, self.build.outputRevision) then
+					self.build.skillsTab:AddSocketGroupTooltip(tooltip, socketGroup)
 				end
-			}
-		}, },
-		{ label = "Active Skill", { controlName = "mainSkill",
-			control = new("DropDownControl"):DropDownControl(nil, { 0, 0, 300, 16 }, nil, function(index, value)
+			end
+		}
+	} }
+	self:NewSection(3, "SkillSelect", 1, colorCodes.NORMAL, {{ defaultCollapsed = false, label = "View Skill Details", data = {
+		self.socketGroupRow,
+		{ label = "Active Skill", { controlName = "mainSkill", 
+					control = new("DropDownControl"):DropDownControl(nil, { 0, 0, 300, 16 }, nil, function(index, value)
 				local mainSocketGroup = self.build.skillsTab.socketGroupList[self.input.skill_number]
 				mainSocketGroup.mainActiveSkillCalcs = index
 				self.build.buildFlag = true
@@ -242,7 +243,7 @@ function CalcsTabClass:Load(xml, dbFileName)
 end
 
 function CalcsTabClass:Save(xml)
-	for k, v in pairs(self.input) do
+	for k, v in pairsSortByKey(self.input) do
 		local child = { elem = "Input", attrib = {name = k} }
 		if type(v) == "number" then
 			child.attrib.number = tostring(v)
@@ -506,7 +507,7 @@ function CalcsTabClass:SearchMatch(txt)
 end
 
 -- Build the calculation output tables
-function CalcsTabClass:BuildOutput()
+function CalcsTabClass:BuildOutput(validateWeaponSets)
 	self.powerBuildFlag = true
 
 	--[[
@@ -525,9 +526,18 @@ function CalcsTabClass:BuildOutput()
 	end
 
 	self.mainEnv = self.calcs.buildOutput(self.build, "MAIN")
+	if self.build.skillsTab:ReconcileSocketGroupWeaponSets(self.mainEnv, validateWeaponSets) then
+		wipeGlobalCache()
+		self.mainEnv = self.calcs.buildOutput(self.build, "MAIN")
+		self.build.skillsTab:CacheSocketGroupWeaponSetValidity(self.mainEnv)
+	end
 	self.mainOutput = self.mainEnv.player.output
 	self.calcsEnv = self.calcs.buildOutput(self.build, "CALCS")
 	self.calcsOutput = self.calcsEnv.player.output
+	if self.build.controls.mainSkillLabel then -- Comparison builds have no sidebar.
+		self.build.controls.mainSkillLabel.label = "^7" .. i18n.t("build.mainSkill") .. " " .. self.build.skillsTab:GetSocketGroupWeaponSetDisplayLabel(self.build.skillsTab.socketGroupList[self.build.mainSocketGroup])
+	end
+	self.socketGroupRow.label = (i18n.lookup("calcs", "Socket Group") or "Socket Group") .. ": " .. self.build.skillsTab:GetSocketGroupWeaponSetDisplayLabel(self.build.skillsTab.socketGroupList[self.input.skill_number])
 
 	if self.displayData then
 		self.controls.breakdown:SetBreakdownData()
