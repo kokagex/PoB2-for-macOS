@@ -33,10 +33,46 @@ class ParseDdsCoords(unittest.TestCase):
 \t\t\t}
 \t\t}
 \t},"""
-        sheets, _ = c.parse_ddscoords(txt)
+        sheets, unparsed = c.parse_ddscoords(txt)
         self.assertEqual({"Art/Icon.dds": 2, "FrameAllocated": 1}, sheets["a_4_4_RGBA.dds.zst"])
         self.assertEqual({"AscendancyMiddle": (1, 0, 2, 3, 2)}, sheets["b_4_4_RGBA.dds.zst"])
+        self.assertEqual({}, unparsed)
 
+    def test_counts_entries_in_an_unknown_value_form_instead_of_dropping_them_silently(self):
+        txt = """\tddsCoords={
+\t\t["a_4_4_RGBA.dds.zst"]={
+\t\t\t["Art/Icon.dds"]=2,
+\t\t\t["Art/Float.dds"]=1.5,
+\t\t\tFlag=true,
+\t\t\t["Art/Name.dds"]="x"
+\t\t},
+\t\t["b_4_4_RGBA.dds.zst"]={
+\t\t\tFrameAllocated=1
+\t\t}
+\t},"""
+        sheets, unparsed = c.parse_ddscoords(txt)
+        self.assertEqual(2, sheets["a_4_4_RGBA.dds.zst"]["Art/Icon.dds"])
+        self.assertEqual({"a_4_4_RGBA.dds.zst": 3}, unparsed)
+
+
+    def test_a_sheet_whose_name_is_not_dds_zst_is_counted_as_unparsed_instead_of_dropped(self):
+        txt = """\tddsCoords={
+\t\t["a_4_4_RGBA.dds.zstd"]={
+\t\t\t["Art/Icon.dds"]=1,
+\t\t\tFlag=true
+\t\t},
+\t\t["b_4_4_RGBA.dds.zst"]={
+\t\t\tAscendancyMiddle={
+\t\t\t\t[1]=1,
+\t\t\t\t[2]=0,
+\t\t\t\t[3]=2,
+\t\t\t\t[4]=3
+\t\t\t}
+\t\t}
+\t},"""
+        sheets, unparsed = c.parse_ddscoords(txt)
+        self.assertEqual({"b_4_4_RGBA.dds.zst"}, set(sheets))
+        self.assertEqual({"a_4_4_RGBA.dds.zstd": 2}, unparsed)
 
 class TilePixels(unittest.TestCase):
     def test_sub_rect_is_cropped_from_its_layer_and_layer_number_returns_whole_layer(self):

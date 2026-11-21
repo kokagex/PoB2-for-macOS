@@ -33,6 +33,12 @@ from PIL import Image
 BC1 = (70, 71, 72)
 BC7 = (97, 98, 99)
 RGBA = (28, 29, 87)
+ENTRY_RE = re.compile(r'(?:\["([^"]+)"\]|([A-Za-z_][\w.-]*))\s*=\s*(?:(\d+)|\{([^{}]*)\})')
+
+
+def unparsed_items(body):
+    rest = ENTRY_RE.sub("", body[1:-1])
+    return [item.strip() for item in rest.split(",") if item.strip()]
 
 
 def parse_ddscoords(txt):
@@ -45,7 +51,11 @@ def parse_ddscoords(txt):
         k += 1
     blk = txt[j:k + 1]
     sheets = {}
-    for m in re.finditer(r'\["([^"]+\.dds\.zst)"\]=\{', blk):
+    unparsed = {}
+    sheet_end = 0
+    for m in re.finditer(r'\["([^"]+)"\]=\{', blk):
+        if m.start() < sheet_end:
+            continue
         name = m.group(1); s = m.end() - 1; dd = 0; p = s
         while p < len(blk):
             if blk[p] == "{": dd += 1
@@ -54,6 +64,10 @@ def parse_ddscoords(txt):
                 if dd == 0: break
             p += 1
         body = blk[s:p + 1]
+        sheet_end = p
+        if not name.endswith(".dds.zst"):
+            unparsed[name] = len(ENTRY_RE.findall(body)) + len(unparsed_items(body))
+            continue
         # ddsCoords entries use TWO Lua key syntaxes, both mapping name->layer:
         #   ["art/.../Icon.dds"]=N   (quoted path keys)
         #   JewelFrameAllocated=N    (bare identifier keys — UI frame sprites!)
@@ -61,7 +75,7 @@ def parse_ddscoords(txt):
         # (PSSkillFrame*, *Frame{Allocated,CanAllocate,Unallocated}) that
         # nodeOverlay needs, which crashes PassiveTree.lua:302 (nil asset).
         entries = {}
-        for em in re.finditer(r'(?:\["([^"]+)"\]|([A-Za-z_][\w.-]*))\s*=\s*(?:(\d+)|\{([^{}]*)\})', body):
+        for em in ENTRY_RE.finditer(body):
             key = em.group(1) if em.group(1) is not None else em.group(2)
             if em.group(3) is not None:
                 entries[key] = int(em.group(3))
@@ -69,7 +83,10 @@ def parse_ddscoords(txt):
                 rect = {int(i): int(v) for i, v in re.findall(r'\[(\d)\]\s*=\s*(\d+)', em.group(4))}
                 entries[key] = (rect[1], rect[2], rect[3], rect[4], rect.get(5, 1))
         sheets[name] = entries
-    return sheets, (i, k + 1)  # block span in txt
+        missed = unparsed_items(body)
+        if missed:
+            unparsed[name] = len(missed)
+    return sheets, unparsed
 
 
 def dds_layer_mip0(raw, layer):
@@ -132,7 +149,8 @@ def lua_sprite_table(sprite_coords):
 def main():
     tree_path, sheet_dir = sys.argv[1], sys.argv[2]
     txt = open(tree_path, encoding="utf-8").read()
-    sheets, _ = parse_ddscoords(txt)
+    sheets, unparsed = parse_ddscoords(txt)
+    print("unparsed:", ", ".join("%s(%d)" % u for u in sorted(unparsed.items())) or "none")
     # Idempotency: if ddsCoords is already empty, this tree.lua was already
     # converted (build-app.sh re-runs us). Re-running would wipe spriteCoords.
     if not any(sheets.values()):

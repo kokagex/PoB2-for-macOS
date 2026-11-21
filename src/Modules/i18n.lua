@@ -182,15 +182,7 @@ function i18n.removeOnChange(callback)
 	end
 end
 
--- Translate a mod stat line from English to current locale
--- Replaces numeric values with placeholders, looks up translation, restores values
-function i18n.translateModLine(line)
-	if not line or currentLocale == "en" then return line end
-	-- Lazy-load modStatLines if needed
-	ensureAuxLoaded(currentLocale, "modStatLines")
-	local data = locales[currentLocale]
-	if not data or not data.modStatLines then return line end
-
+function i18n.modLineTemplate(line)
 	local captures = {}
 	local PH = "\1"
 
@@ -217,6 +209,17 @@ function i18n.translateModLine(line)
 		idx = idx + 1
 		return result
 	end)
+	return tmpl, captures
+end
+
+function i18n.translateModLine(line)
+	if not line or currentLocale == "en" then return line end
+	-- Lazy-load modStatLines if needed
+	ensureAuxLoaded(currentLocale, "modStatLines")
+	local data = locales[currentLocale]
+	if not data or not data.modStatLines then return line end
+
+	local tmpl, captures = i18n.modLineTemplate(line)
 
 	-- Also try statDescriptions, statDescriptionsCustom, statDescriptionsManual as fallback
 	ensureAuxLoaded(currentLocale, "statDescriptions")
