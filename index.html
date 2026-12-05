@@ -73,6 +73,14 @@ footer{margin-top:64px;font-size:.9rem;color:#555}
 <img src="images/ja-items.png" width="1600" height="928" alt="PoB2 日本語版 for Mac のアイテム画面。装備スロットとアイテム名が日本語で表示されている" loading="lazy">
 
 <h2>ダウンロードとインストール</h2>
+<h3>前もって必要なもの</h3>
+<p>アプリは次の物を Mac の中から読んで起動します。zip には入っていません。</p>
+<ul>
+<li>Homebrew（Intel の場所 <code>/usr/local</code>）の luajit、glfw、freetype、zstd：<code>brew install luajit glfw freetype zstd luarocks</code></li>
+<li>LuaRocks の Lua 5.1 向けの lua-curl と luautf8（<code>~/.luarocks</code> に入れる）：<code>luarocks --lua-version 5.1 --local install lua-curl</code> と <code>luarocks --lua-version 5.1 --local install luautf8</code></li>
+<li>作者の Mac（Intel）で動かしています。まっさらな Mac や Apple Silicon の Mac で、上のコマンドだけで動くかの確認はまだです</li>
+</ul>
+<h3>手順</h3>
 <ol>
 <li><a href="https://github.com/kokagex/PoB2-for-macOS/releases/latest">Releases ページ</a>から <code>.zip</code> をダウンロードして解凍</li>
 <li><code>PathOfBuilding.app</code> を好きな場所に配置（Applications フォルダ推奨）</li>
