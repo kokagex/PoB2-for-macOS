@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PoB2 日本語版 for Mac｜Path of Building 2 日本語化・macOS ネイティブ</title>
+<meta name="description" content="PoB2 日本語版 for Mac。Path of Building 2（PoE2 ビルドプランナー）を日本語表示で、Mac でネイティブに動かせる非公式ポートです。インストール手順と注意事項もまとめました。">
+<link rel="canonical" href="https://kokagex.github.io/PoB2-for-macOS/">
+<meta property="og:title" content="PoB2 日本語版 for Mac｜Path of Building 2 日本語化・macOS ネイティブ">
+<meta property="og:description" content="Path of Building 2（PoE2 ビルドプランナー）を日本語表示で、Mac でネイティブに動かせる非公式ポートです。">
+<meta property="og:url" content="https://kokagex.github.io/PoB2-for-macOS/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ja_JP">
+<meta property="og:image" content="https://kokagex.github.io/PoB2-for-macOS/images/ja-tree.png">
+<meta name="twitter:card" content="summary_large_image">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "Path of Building 2 for macOS",
+  "alternateName": ["PoB2", "Path of Building 2", "PoB2 日本語版"],
+  "operatingSystem": "macOS",
+  "applicationCategory": "GameApplication",
+  "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"},
+  "inLanguage": "ja",
+  "downloadUrl": "https://github.com/kokagex/PoB2-for-macOS/releases/latest",
+  "softwareVersion": "0.19.0",
+  "url": "https://kokagex.github.io/PoB2-for-macOS/",
+  "description": "Path of Building Community の PoE2 ビルドプランナーを、日本語表示で macOS 上でネイティブに動かす非公式ポート。"
+}
+</script>
+<style>
+body{margin:0;background:#fafaf7;color:#222;font-family:-apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN","Yu Gothic",Meiryo,sans-serif;line-height:1.8}
+main{max-width:860px;margin:0 auto;padding:32px 20px 64px}
+h1{font-size:1.7rem;line-height:1.4;margin:0 0 16px}
+h2{font-size:1.3rem;margin:56px 0 12px}
+h3{font-size:1.05rem;margin:24px 0 4px}
+p,ul,ol{margin:0 0 16px}
+li{margin-bottom:6px}
+a{color:#0a58b5}
+img{max-width:100%;height:auto;display:block;margin:0 0 24px;border:1px solid #ddd}
+pre{background:#272822;color:#f8f8f2;padding:14px 16px;overflow-x:auto;border-radius:6px}
+code{font-family:ui-monospace,Menlo,monospace;font-size:.92em}
+.btn{display:inline-block;background:#0a58b5;color:#fff;padding:10px 22px;border-radius:6px;text-decoration:none;font-weight:bold}
+.lead{font-size:1.05rem}
+footer{margin-top:64px;font-size:.9rem;color:#555}
+</style>
+</head>
+<body>
+<main>
+<h1>PoB2 日本語版 for Mac：Path of Building 2 を日本語で、Mac ネイティブで</h1>
+<p class="lead">Path of Building Community が開発している PoE2 ビルドプランナー（PoB2）を、日本語表示のまま macOS でネイティブに動かすための非公式ポートです。macOS の Metal（画面を描く仕組み）向けに移植しています。</p>
+<p><a class="btn" href="https://github.com/kokagex/PoB2-for-macOS/releases/latest">最新版をダウンロード（GitHub Releases）</a></p>
+
+<h2>PoB2 日本語版 for Mac とは</h2>
+<p>Path of Exile 2（PoE2）のビルドプランナー「Path of Building 2（PoB2）」を、Mac で日本語のまま使えるようにしたものです。本家のコードをベースに macOS（Metal）向けに移植し、UI の全タブ、パッシブツリー、アイテム、スキル、Mod を日本語化しています。</p>
+
+<h2>特長</h2>
+<ul>
+<li>macOS ネイティブ動作（Metal）</li>
+<li>日本語表示：UI の全タブ、パッシブツリー、アイテム、スキル、Mod に対応</li>
+<li>ビルド画面の 7 タブ（Tree、Skills、Items、Calcs、Config、Notes、Import/Export）</li>
+<li>パッシブツリーの表示とノードの割り当て、ステータスのリアルタイム再計算</li>
+<li>アイテム・ノード・スキルのツールチップ表示</li>
+<li>PoB リンクからのビルドインポート</li>
+<li>ビルドの保存と読み込み</li>
+<li>本家 PathOfBuilding-PoE2 の更新を取り込み続けています（バージョン履歴は <a href="https://github.com/kokagex/PoB2-for-macOS#readme">README</a> を参照）</li>
+</ul>
+
+<h2>スクリーンショット</h2>
+<img src="images/ja-tree.png" width="1600" height="928" alt="PoB2 日本語版 for Mac のパッシブツリー画面。左の能力値やタブが日本語で表示されている" loading="lazy">
+<img src="images/ja-skills.png" width="1600" height="928" alt="PoB2 日本語版 for Mac のスキル画面。ソケットグループとジェム名が日本語で表示されている" loading="lazy">
+<img src="images/ja-items.png" width="1600" height="928" alt="PoB2 日本語版 for Mac のアイテム画面。装備スロットとアイテム名が日本語で表示されている" loading="lazy">
+
+<h2>ダウンロードとインストール</h2>
+<ol>
+<li><a href="https://github.com/kokagex/PoB2-for-macOS/releases/latest">Releases ページ</a>から <code>.zip</code> をダウンロードして解凍</li>
+<li><code>PathOfBuilding.app</code> を好きな場所に配置（Applications フォルダ推奨）</li>
+<li>ターミナルを開き、<code>PathOfBuilding.app</code> を置いたフォルダに移動してから以下を実行：</li>
+</ol>
+<pre><code>cd /Applications  # アプリを置いた場所に合わせて変更
+xattr -cr PathOfBuilding.app</code></pre>
+<ol start="4">
+<li><code>PathOfBuilding.app</code> をダブルクリックで起動</li>
+</ol>
+
+<h2>注意事項・既知の不具合</h2>
+<h3>注意事項</h3>
+<p>現在 GGG に OAuth 認証の ID 取得を申請中のため、ご自身のキャラクター選択機能は未実装です。poe.ninja など外部サービスで PoB リンクがあれば、そちらからのインポートは可能です。</p>
+<h3>既知の不具合</h3>
+<ul>
+<li>一部のオイルアイテムのテクスチャが表示されない（DDS 圧縮の互換性問題）</li>
+<li>ビルド計算の一部数値が本家と一致しない場合がある</li>
+<li>OAuth 認証未実装のため、PoB サイトからの直接インポートは不可（リンク貼り付けは可能）</li>
+<li>日本語翻訳はまだ一部未対応の箇所があります</li>
+</ul>
+<p>動作がおかしい箇所やクラッシュを見つけたら、<a href="https://github.com/kokagex/PoB2-for-macOS/issues">Issues</a> に報告してもらえると助かります。スクリーンショットや再現手順があるとより対応しやすいです。</p>
+
+<h2>よくある質問</h2>
+<h3>PoB2 の日本語版はありますか？</h3>
+<p>このプロジェクトは、PoB2 を Mac 向けに移植し、UI・パッシブツリー・アイテム・スキル・Mod を日本語化したものです。ただし日本語翻訳はまだ一部未対応の箇所があります。</p>
+<h3>Windows 版はありますか？</h3>
+<p>このプロジェクトは macOS 向けのポートで、Windows 版はありません。Windows で使う場合は、本家の <a href="https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2">PathOfBuilding-PoE2</a> を利用してください。</p>
+<h3>Mac で PoB2 は動きますか？</h3>
+<p>macOS（Metal）でネイティブに動くよう移植しています。インストール手順は上の「ダウンロードとインストール」を参照してください。</p>
+<h3>自分のキャラクターをインポートできますか？</h3>
+<p>キャラクター選択によるインポートは未実装です。poe.ninja など外部サービスにある PoB リンクを貼り付けてインポートできます。</p>
+<h3>起動前にターミナルで実行するコマンドは何ですか？</h3>
+<p><code>PathOfBuilding.app</code> を置いたフォルダで <code>xattr -cr PathOfBuilding.app</code> を実行してから起動します。</p>
+
+<h2>本家へのクレジット</h2>
+<p>これは <a href="https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2">Path of Building Community（PathOfBuilding-PoE2）</a>をベースにした非公式ポートです。本家の開発者・コントリビューターの皆さんに感謝します。Grinding Gear Games とは無関係です。ライセンスは本家のライセンス条件に従います。</p>
+<p>本プロジェクトは、コーディング知識が一切ない作者が、Claude Code や Codex などの AI ツールを使い、バイブコーディングのみで移植作業を行いました。</p>
+
+<h2>リンク</h2>
+<ul>
+<li><a href="https://github.com/kokagex/PoB2-for-macOS">GitHub リポジトリ（kokagex/PoB2-for-macOS）</a></li>
+<li><a href="https://github.com/kokagex/PoB2-for-macOS/releases/latest">最新版のダウンロード</a></li>
+<li><a href="https://github.com/kokagex/PoB2-for-macOS/issues">Issues（バグ報告）</a></li>
+</ul>
+<footer>PoB2 日本語版 for Mac は非公式のファンメイド移植です。Path of Exile は Grinding Gear Games の商標です。</footer>
+</main>
+</body>
+</html>
