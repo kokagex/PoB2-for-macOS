@@ -12,6 +12,11 @@ An unofficial macOS native port of the PoE2 build planner developed by [Path of 
 
 ## インストール / Installation
 
+前もって必要なもの (アプリは次の物を Mac の中から読んで起動します。zip には入っていません):
+- Homebrew (Intel の場所 `/usr/local`) の luajit、glfw、freetype、zstd: `brew install luajit glfw freetype zstd luarocks`
+- LuaRocks の Lua 5.1 向けの lua-curl と luautf8 (`~/.luarocks` に入れる): `luarocks --lua-version 5.1 --local install lua-curl` と `luarocks --lua-version 5.1 --local install luautf8`
+- 作者の Mac (Intel) で動かしています。まっさらな Mac や Apple Silicon の Mac で、上のコマンドだけで動くかの確認はまだです
+
 1. Releases ページから `.zip` をダウンロードして解凍
 2. `PathOfBuilding.app` を好きな場所に配置（Applications フォルダ推奨）
 3. ターミナルを開き、`PathOfBuilding.app` を置いたフォルダに移動してから以下を実行：
@@ -24,6 +29,11 @@ xattr -cr PathOfBuilding.app
 4. `PathOfBuilding.app` をダブルクリックで起動
 
 ---
+
+Prerequisites (the app loads these from your Mac at launch; they are not in the zip):
+- Homebrew (Intel prefix `/usr/local`) luajit, glfw, freetype, zstd: `brew install luajit glfw freetype zstd luarocks`
+- lua-curl and luautf8 for Lua 5.1 via LuaRocks (in `~/.luarocks`): `luarocks --lua-version 5.1 --local install lua-curl` and `luarocks --lua-version 5.1 --local install luautf8`
+- Tested on the author's Intel Mac only; not yet checked whether these commands alone are enough on a clean Mac or on Apple Silicon
 
 1. Download the `.zip` from the Releases page and extract it
 2. Place `PathOfBuilding.app` wherever you like (Applications folder recommended)
@@ -78,6 +88,7 @@ If you find any bugs or crashes, please report them on [Issues](https://github.c
 - 武器セット別のスキル枠、ツリー表示の高速化、ルーン Mod、ジェム品質の内訳、取引の Gzip リンク、0.5.5 データ
 - Baryanic Leylines（Disciple of Varashta）の Time-Lost ジュエル半径の拡大に対応、呪文ヒットへのパッシブのブロック、Pierce 回数ごとの Mod の解析、Mirrored の色を青に
 - 日本語: 再計算のたびに「メインスキル」などが英語に戻る不具合を修正、壊れていた訳の辞書を修復
+- ツリー: ジュエルの半径の円が描かれなかった不具合を修正、比較ツリーでジュエルのソケットにホバーしたときのエラーを修正
 
 ---
 
@@ -85,6 +96,7 @@ If you find any bugs or crashes, please report them on [Issues](https://github.c
 - Per-weapon-set skill slots, faster tree tab, rune mods, gem quality breakdown, gzip trade links, 0.5.5 data
 - Baryanic Leylines (Disciple of Varashta) Time-Lost jewel radius upgrades, passive block against spell hits, per-pierce mod parsing, Mirrored shown in blue
 - Japanese: labels such as "Main Skill" no longer revert to English after recalculation; repaired the broken translation dictionary
+- Tree: jewel radius rings are drawn again; fixed an error when hovering a jewel socket with a compared tree
 
 ### v0.18.0 (2026-09-05)
 

@@ -678,7 +678,7 @@ login を更新できないときの crash (#2604)、Mirrored の色 (#2605)、�
 - "(+N% from tree)" (Time-Lost 半径の拡大の注記) は上流の英語のまま
 - 上流が 3887ae68a から持つ Sanctified の表示 (`item.sanctified`) は fork の ItemsTab に無い (Phase 13 から)
 - ノードのツールチップで `Data/StatDescriptions/<scope>.lua` を読みにいき、上流の置き場 `Specific_Skill_Stat_Descriptions/` に無いので落ちるノードがある (summon_water_djinn 32705、temporal_rift 26638)。Phase 15 の前から同じ
-- ツリーのジュエルの円 (ホバー時と割り当て時) が描かれない。PassiveTreeView の円の処理は `tree.nodes` の node を `hoverNode` (spec の node) と比べ、`node.alloc` (spec の node にだけ立つ) を見るので、どちらも真にならない。Phase 15 の前 (29b58122b) から同じ。Phase 15 の半径の計算 (`GetJewelRadiusIndex`、`isIncreased`) は、試験で `alloc` を写すと正しい半径 (sample の 21984 で 2100) を出す
+- (v0.19.0 で直した) ツリーのジュエルの円 (ホバー時と割り当て時) が描かれなかった。fork のソケットの輪が `tree.nodes` の node を `hoverNode` (spec の node) と比べ、`node.alloc` (spec の node にだけ立つ) を見ていたため。上流と同じ `spec.nodes[nodeId]`、`compareNode` / `cJewel`、`GetCompareJewel` に戻した (`test/headless/test_jewel_radius_ring.lua`)
 
 #### 検証
 

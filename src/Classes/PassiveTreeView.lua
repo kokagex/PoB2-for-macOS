@@ -119,6 +119,20 @@ function PassiveTreeViewClass:Save(xml)
 	}
 end
 
+-- Look up the jewel item socketed at a given node ID in a compare spec.
+-- Uses itemsTab.sockets (the slot controls) which stay in sync with the active item/tree set.
+function PassiveTreeViewClass:GetCompareJewel(nodeId)
+	if not self.compareSpec then return nil end
+	local cBuild = self.compareSpec.build
+	local cItemsTab = cBuild and cBuild.itemsTab
+	if not cItemsTab or not cItemsTab.sockets then return nil end
+	local cSocket = cItemsTab.sockets[nodeId]
+	if cSocket and cSocket.selItemId and cSocket.selItemId > 0 then
+		return cItemsTab.items[cSocket.selItemId]
+	end
+	return nil
+end
+
 local function compareJewelsEqual(a, b)
 	if not a or not b then
 		return a == b
@@ -1365,15 +1379,16 @@ function PassiveTreeViewClass:Draw(build, viewPort, inputEvents)
 
 	SetDrawLayer(nil, 25)
 	for nodeId in pairs(tree.sockets) do
-		-- PRJ-003: Use tree.nodes directly instead of spec.nodes
-		local node = tree.nodes[nodeId]
-		if node and node.name ~= "Charm Socket" and node.containJewelSocket ~= true and (not node.expansionJewel or node.expansionJewel.size == 2) then
+		local node = spec.nodes[nodeId]
+		if node and node.name ~= "Charm Socket" and node.containJewelSocket ~= true and (not node.expansionJewel or node.expansionJewel.size == 2) and (not node.noRadius) then
 			local scrX, scrY = treeToScreen(node.x, node.y)
 			-- Phase 1: Nil-safety for itemsTab (2026-02-06)
 			local socket, jewel
 			if build.itemsTab then
 				socket, jewel = build.itemsTab:GetSocketAndJewelForNodeID(nodeId)
 			end
+			local compareNode = self.compareSpec and self.compareSpec.nodes[nodeId] or nil
+			local cJewel = self.compareSpec and self:GetCompareJewel(nodeId) or nil
 			if node == hoverNode then
 				local effectiveJewel = jewel or cJewel
 				local isThreadOfHope = effectiveJewel and effectiveJewel.jewelRadiusLabel == "Variable"
