@@ -2,7 +2,7 @@
 
 上流: `PathOfBuildingCommunity/PathOfBuilding-PoE2` `dev` ブランチ
 ローカル: `kokagex/PoB2-for-macOS` `main` ブランチ
-最終同期: 2026-09-05 (Phase 13, 上流 commit `3887ae68a` / dev = Release 0.23.1 + 後続 dev)
+最終同期: 2026-12-06 (Phase 15, 上流 commit `97b8e1d34` / dev = Release 0.23.1 + 後続 dev)
 
 ---
 
@@ -656,6 +656,38 @@ stdin を `</dev/null` (起動エラーの画面が Enter 待ちで止まるた�
 - headless で tree / skills / items / calcs / config の Draw がエラー無し
 - `scripts/mobalytics-ja/tree_svg.py` の出力が Phase 13 と同じ
 - `test/headless/test_ja_labels_after_buildoutput.lua` (ja で再計算のあとの label が日本語) 4/4
+
+
+### ✅ Phase 15 — v0.19.0 (2026-12-06): upstream/dev `97b8e1d34` まで同期
+
+`601768bd1` → `97b8e1d34` の 6 commits。src は 11 files (spec/ は取らない)。
+Baryanic Leylines の Time-Lost 半径の拡大 (#1804)、呪文ヒットへのパッシブのブロック (#2609)、
+login を更新できないときの crash (#2604)、Mirrored の色 (#2605)、属性ノードの切り替えが共有ツリーに書き込む不具合 (#2606)、
+"they have Pierced" の解析 (#2607)。
+
+#### 方針別の扱い
+
+`git diff 601768bd1 97b8e1d34 -- src | git apply --3way`。きれいに当たった 8 files は上流のまま。衝突 3 files:
+
+- `ItemsTab.lua`: 半径の行は上流の拡大の計算を取り、見出しは `i18n.t("items.tooltip.radius")` のまま。Mirrored は上流の色 (MAGIC) と fork の `i18n.t("items.tooltip.mirrored")`
+- `PassiveTreeView.lua`: 上流の `isIncreased` と `radiusProbeIndexes` を取り、fork の nil ガード (PRJ-003) を残す
+- `PoEAPI.lua`: keep-ours。fork は応答が無いときの戻りを前から持ち、fork の `UpdateFromHeader` は policy の引数を取らない
+
+#### 既知の穴
+
+- "(+N% from tree)" (Time-Lost 半径の拡大の注記) は上流の英語のまま
+- 上流が 3887ae68a から持つ Sanctified の表示 (`item.sanctified`) は fork の ItemsTab に無い (Phase 13 から)
+- ノードのツールチップで `Data/StatDescriptions/<scope>.lua` を読みにいき、上流の置き場 `Specific_Skill_Stat_Descriptions/` に無いので落ちるノードがある (summon_water_djinn 32705、temporal_rift 26638)。Phase 15 の前から同じ
+- ツリーのジュエルの円 (ホバー時と割り当て時) が描かれない。PassiveTreeView の円の処理は `tree.nodes` の node を `hoverNode` (spec の node) と比べ、`node.alloc` (spec の node にだけ立つ) を見るので、どちらも真にならない。Phase 15 の前 (29b58122b) から同じ。Phase 15 の半径の計算 (`GetJewelRadiusIndex`、`isIncreased`) は、試験で `alloc` を写すと正しい半径 (sample の 21984 で 2100) を出す
+
+#### 検証
+
+- 変えた Lua が `luajit -bl` PASS、busted 117/117
+- `test/headless/test_ja_labels_after_buildoutput.lua` 4/4、`test_count_untranslated.lua` PASS
+- `scripts/i18n/count_untranslated.lua` の前後で、増えた英語の行 0 (9 分けとも)
+- headless で 4 ビルドを計算: Chrono_RotA_derived / Lich_FotV は同じ。Chrono_RotA (Minion 234,069 → 272,472、ES 8,182 → 8,434) と sample (Minion 1,486,244 → 2,476,434、ES 12,367 → 13,934) は #1804 だけを戻すと前の数に戻る (Disciple of Varashta + Time-Lost ジュエル)
+- headless で 3 ビルドの tree / skills / items / calcs / config の Draw、ノードのツールチップ 410、アイテムのツールチップ 70 がエラー無し (上の既知の穴の 3 件を除く。前と同じ)
+- `scripts/build-app.sh --release` + `scripts/smoke-test.sh 30` PASS
 
 ---
 

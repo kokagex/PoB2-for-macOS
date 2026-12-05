@@ -1,10 +1,12 @@
-# Path of Building 2 for macOS
+# Path of Building 2 for macOS（PoB2 日本語版 for Mac）
+
+日本語で使える PoB2 (Path of Building 2) の Mac 版です。紹介ページ: https://kokagex.github.io/PoB2-for-macOS/
 
 [Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) が開発している PoE2 ビルドプランナーを macOS でネイティブ動作させる非公式ポートです。
 
-本家の開発者・コントリビューターの皆さんに感謝します。このプロジェクトは本家のコードをベースに、macOS (Metal/ARM64) 向けに移植したものです。
+本家の開発者・コントリビューターの皆さんに感謝します。このプロジェクトは本家のコードをベースに、macOS (Metal) 向けに移植したものです。
 
-An unofficial macOS native port of the PoE2 build planner developed by [Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2). Huge thanks to the original developers and contributors. This project is based on their codebase, ported to run natively on macOS (Metal/ARM64).
+An unofficial macOS native port of the PoE2 build planner developed by [Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2). Huge thanks to the original developers and contributors. This project is based on their codebase, ported to run natively on macOS (Metal).
 
 ---
 
@@ -69,6 +71,20 @@ If you find any bugs or crashes, please report them on [Issues](https://github.c
 ---
 
 ## バージョン履歴 / Version History
+
+### v0.19.0 (2026-12-06)
+
+- 上流 PathOfBuilding-PoE2 dev を 97b8e1d34 まで同期（Phase 14 の 32 commits + Phase 15 の 6 commits）
+- 武器セット別のスキル枠、ツリー表示の高速化、ルーン Mod、ジェム品質の内訳、取引の Gzip リンク、0.5.5 データ
+- Baryanic Leylines（Disciple of Varashta）の Time-Lost ジュエル半径の拡大に対応、呪文ヒットへのパッシブのブロック、Pierce 回数ごとの Mod の解析、Mirrored の色を青に
+- 日本語: 再計算のたびに「メインスキル」などが英語に戻る不具合を修正、壊れていた訳の辞書を修復
+
+---
+
+- Synced upstream PathOfBuilding-PoE2 dev through 97b8e1d34 (Phase 14: 32 commits, Phase 15: 6 commits)
+- Per-weapon-set skill slots, faster tree tab, rune mods, gem quality breakdown, gzip trade links, 0.5.5 data
+- Baryanic Leylines (Disciple of Varashta) Time-Lost jewel radius upgrades, passive block against spell hits, per-pierce mod parsing, Mirrored shown in blue
+- Japanese: labels such as "Main Skill" no longer revert to English after recalculation; repaired the broken translation dictionary
 
 ### v0.18.0 (2026-09-05)
 
@@ -362,7 +378,7 @@ If you find any bugs or crashes, please report them on [Issues](https://github.c
 
 初回リリース / Initial release
 
-- macOS ネイティブ動作（Metal / ARM64）
+- macOS ネイティブ動作（Metal）
 - パッシブツリーの表示・ノード割り当て・ステータス反映
 - ビルド画面の全7タブ（Tree, Skills, Items, Calcs, Config, Notes, Import/Export）
 - PoB リンクからのビルドインポート
@@ -372,7 +388,7 @@ If you find any bugs or crashes, please report them on [Issues](https://github.c
 
 ---
 
-- Native macOS support (Metal / ARM64)
+- Native macOS support (Metal)
 - Passive tree display, node allocation, and stat reflection
 - All 7 build tabs (Tree, Skills, Items, Calcs, Config, Notes, Import/Export)
 - Build import via PoB links
@@ -393,3 +409,7 @@ This project was ported entirely through vibe coding by an author with zero codi
 ## License
 
 This project is based on [Path of Building Community](https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2) and follows its licensing terms.
+
+非公式のファンメイド移植で、Grinding Gear Games とは無関係です。Path of Exile は Grinding Gear Games の商標です。
+
+This is an unofficial fan-made port and is not affiliated with Grinding Gear Games. Path of Exile is a trademark of Grinding Gear Games.
