@@ -47,16 +47,7 @@ bool sg_window_init(SGContext* ctx, const char* flags) {
     printf("GLFW version: %s\n", glfwGetVersionString());
 
     // Window hints
-#ifdef SG_USE_METAL
-    // For Metal, no OpenGL context
     glfwWindowHint(GLFW_CLIENT_API, GLFW_NO_API);
-#else
-    // For OpenGL 3.3 Core
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MAJOR, 3);
-    glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
-    glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
-    glfwWindowHint(GLFW_OPENGL_FORWARD_COMPAT, GL_TRUE);
-#endif
 
     // DPI awareness
     if (flags && strstr(flags, "DPI_AWARE")) {
@@ -86,7 +77,9 @@ bool sg_window_init(SGContext* ctx, const char* flags) {
     // Set window user pointer
     glfwSetWindowUserPointer(window, ctx);
 
-    // Set callbacks
+    glfwSetInputMode(window, GLFW_STICKY_KEYS, GLFW_FALSE);
+    glfwSetInputMode(window, GLFW_STICKY_MOUSE_BUTTONS, GLFW_FALSE);
+
     glfwSetWindowCloseCallback(window, glfw_window_close_callback);
     glfwSetFramebufferSizeCallback(window, glfw_framebuffer_size_callback);
 
@@ -106,12 +99,6 @@ bool sg_window_init(SGContext* ctx, const char* flags) {
     printf("Window created: %dx%d (framebuffer: %dx%d, DPI scale: %.2f)\n",
            window_width, window_height, fb_width, fb_height, ctx->dpi_scale);
 
-#ifndef SG_USE_METAL
-    // Make context current for OpenGL
-    glfwMakeContextCurrent(window);
-    glfwSwapInterval(1);  // Enable vsync
-#endif
-
     return true;
 }
 
@@ -129,9 +116,6 @@ void sg_window_poll_events(SGContext* ctx) {
     if (!ctx || !ctx->window) return;
 
     glfwPollEvents();
-
-    // Update input state (clear stuck keys when unfocused)
-    sg_input_update(ctx);
 
     // Check if window should close
     GLFWwindow* window = (GLFWwindow*)ctx->window;

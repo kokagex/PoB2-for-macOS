@@ -146,14 +146,6 @@ int ImageHandle_IsValid(ImageHandle handle);
 void ImageHandle_ImageSize(ImageHandle handle, int* width, int* height);
 
 /**
- * Load image from an archive (SGPAK) handle.
- * The archive handle must have been opened with SG_ArchiveOpen().
- * Returns 1 on success, 0 on failure (error printed to stderr).
- */
-int ImageHandle_LoadFromArchive(ImageHandle handle, void* archive,
-                                const char* path);
-
-/**
  * Set loading priority for async images
  */
 void ImageHandle_SetLoadingPriority(ImageHandle handle, int priority);
@@ -162,36 +154,6 @@ void ImageHandle_SetLoadingPriority(ImageHandle handle, int priority);
  * Get count of pending async image loads
  */
 int GetAsyncCount(void);
-
-/* ===== Archive API ===== */
-
-/**
- * Open a .sgpak archive file. Returns opaque handle or NULL on failure.
- * Validates magic, version. Errors printed to stderr.
- */
-void* SG_ArchiveOpen(const char* path);
-
-/**
- * Close an archive handle.
- */
-void SG_ArchiveClose(void* archive);
-
-/**
- * Check if archive contains an entry. Returns 1 if found, 0 if not.
- */
-int SG_ArchiveContains(void* archive, const char* path);
-
-/* ===== Memory Budget API ===== */
-
-/**
- * Get memory budget in bytes (system RAM * 0.15)
- */
-unsigned long SG_GetMemoryBudget(void);
-
-/**
- * Get current tracked memory usage in bytes
- */
-unsigned long SG_GetMemoryUsage(void);
 
 /* ===== Image Drawing ===== */
 
@@ -257,12 +219,6 @@ void SetCursorPos(int x, int y);
  * Show or hide cursor
  */
 void ShowCursor(int show);
-
-/**
- * Get next character input from queue (Unicode codepoint)
- * Returns 0 if queue is empty
- */
-int GetCharInput(void);
 
 /**
  * Get accumulated mouse wheel delta

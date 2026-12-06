@@ -87,8 +87,6 @@ set(SG_UTILITIES_SOURCES
     src/utilities/sg_console.cpp
     src/utilities/sg_module.cpp
     src/utilities/dds_loader.c
-    src/utilities/sg_memory.c
-    src/utilities/sg_archive.c
 )
 
 set(SG_LUA_SOURCES

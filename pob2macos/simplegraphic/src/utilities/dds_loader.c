@@ -57,18 +57,23 @@ bool dds_load_from_memory(const uint8_t* buffer, size_t size, DDS_Texture* tex) 
         tex->data = buffer + dataOffset;
         tex->dataSize = size - dataOffset;
 
-        // Calculate size per layer for texture arrays
         int blockSize = dds_get_block_size(tex->format);
         if (blockSize > 0) {
-            int blocksX = (tex->width + 3) / 4;
-            int blocksY = (tex->height + 3) / 4;
-            tex->layerDataSize = blocksX * blocksY * blockSize;
+            int mips = tex->mipMapCount < 1 ? 1 : tex->mipMapCount;
+            int w = tex->width;
+            int h = tex->height;
+            tex->layerDataSize = 0;
+            for (int i = 0; i < mips; i++) {
+                tex->layerDataSize += (size_t)((w + 3) / 4) * blockSize * (size_t)((h + 3) / 4);
+                if (w >= 2) w >>= 1;
+                if (h >= 2) h >>= 1;
+            }
         } else {
             tex->layerDataSize = tex->dataSize;
         }
 
-        printf("DDS: Loaded compressed texture %dx%d, format=0x%X, arraySize=%u, dataSize=%zu, layerSize=%zu\n",
-               tex->width, tex->height, tex->format, tex->arraySize, tex->dataSize, tex->layerDataSize);
+        printf("DDS: Loaded compressed texture %dx%d, format=0x%X, arraySize=%u, mips=%u, dataSize=%zu, layerSize=%zu\n",
+               tex->width, tex->height, tex->format, tex->arraySize, tex->mipMapCount, tex->dataSize, tex->layerDataSize);
         return true;
     }
 
@@ -184,11 +189,6 @@ bool dds_decompress_to_rgba(const DDS_Texture* tex, uint8_t* rgba_out) {
         return false;
     }
 
-    int blockSize = dds_get_block_size(tex->format);
-    if (blockSize == 0) {
-        return false;
-    }
-
     int blocksX = (tex->width + 3) / 4;
     int blocksY = (tex->height + 3) / 4;
 
@@ -198,7 +198,7 @@ bool dds_decompress_to_rgba(const DDS_Texture* tex, uint8_t* rgba_out) {
     for (int by = 0; by < blocksY; by++) {
         for (int bx = 0; bx < blocksX; bx++) {
             decompress_bc1_block(src, blockRGBA);
-            src += blockSize;
+            src += 8;
 
             // Copy block to output
             for (int y = 0; y < 4 && (by * 4 + y) < tex->height; y++) {

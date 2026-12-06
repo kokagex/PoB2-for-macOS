@@ -6,6 +6,10 @@
 #include "sg_internal.h"
 #include <stdio.h>
 #include <stdlib.h>
+#include <spawn.h>
+#include <sys/wait.h>
+
+extern char** environ;
 
 /* ===== Public API ===== */
 
@@ -51,10 +55,13 @@ int IsSubScriptRunning(int handle) {
 }
 
 void OpenURL(const char* url) {
-    if (!url) return;
-    char command[2048];
-    snprintf(command, sizeof(command), "open '%s'", url);
-    system(command);
+    if (!url || url[0] == '\0' || url[0] == '-') return;
+    char* argv[] = { (char*)"open", (char*)url, NULL };
+    pid_t pid;
+    if (posix_spawn(&pid, "/usr/bin/open", NULL, NULL, argv, environ) == 0) {
+        int status;
+        waitpid(pid, &status, 0);
+    }
 }
 
 int SpawnProcess(const char* command) {

@@ -111,19 +111,3 @@ void SetViewport(int x, int y, int width, int height) {
         g_ctx->renderer->set_viewport(x, y, width, height);
     }
 }
-
-void SetClipRect(int x, int y, int width, int height) {
-    if (!g_ctx) return;
-    if (g_ctx->renderer && g_ctx->renderer->set_viewport) {
-        g_ctx->renderer->set_viewport(x, y, width, height);
-    }
-}
-
-void ResetClipRect(void) {
-    if (!g_ctx) return;
-    if (g_ctx->renderer && g_ctx->renderer->set_viewport) {
-        g_ctx->renderer->set_viewport(
-            g_ctx->viewport.x, g_ctx->viewport.y,
-            g_ctx->viewport.width, g_ctx->viewport.height);
-    }
-}

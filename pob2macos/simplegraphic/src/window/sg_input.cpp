@@ -8,6 +8,7 @@
 #include <string.h>
 #include <stdio.h>
 #include <ctype.h>
+#include <math.h>
 
 /* ===== GLFW Callbacks ===== */
 
@@ -43,16 +44,6 @@ static void glfw_mouse_button_callback(GLFWwindow* window, int button, int actio
         if (key_index < 512) {
             ctx->keys[key_index] = (action != GLFW_RELEASE);
         }
-    }
-}
-
-static void glfw_char_callback(GLFWwindow* window, unsigned int codepoint) {
-    SGContext* ctx = (SGContext*)glfwGetWindowUserPointer(window);
-    if (!ctx) return;
-    int next_head = (ctx->char_queue_head + 1) % 64;
-    if (next_head != ctx->char_queue_tail) {
-        ctx->char_queue[ctx->char_queue_head] = codepoint;
-        ctx->char_queue_head = next_head;
     }
 }
 
@@ -149,15 +140,12 @@ void sg_input_init(SGContext* ctx) {
     glfwSetKeyCallback(window, glfw_key_callback);
     glfwSetCursorPosCallback(window, glfw_cursor_pos_callback);
     glfwSetMouseButtonCallback(window, glfw_mouse_button_callback);
-    glfwSetCharCallback(window, glfw_char_callback);
     glfwSetScrollCallback(window, glfw_scroll_callback);
 
     // Initialize state
     memset(ctx->keys, 0, sizeof(ctx->keys));
     ctx->mouse_x = 0.0;
     ctx->mouse_y = 0.0;
-    ctx->char_queue_head = 0;
-    ctx->char_queue_tail = 0;
     ctx->wheel_delta = 0.0;
 
     printf("Input system initialized\n");
@@ -170,7 +158,6 @@ void sg_input_shutdown(SGContext* ctx) {
     glfwSetKeyCallback(window, NULL);
     glfwSetCursorPosCallback(window, NULL);
     glfwSetMouseButtonCallback(window, NULL);
-    glfwSetCharCallback(window, NULL);
     glfwSetScrollCallback(window, NULL);
 }
 
@@ -181,20 +168,26 @@ void sg_input_update(SGContext* ctx) {
 
     GLFWwindow* window = (GLFWwindow*)ctx->window;
 
-    // Clear mouse button and modifier states when window not focused
-    if (!glfwGetWindowAttrib(window, GLFW_FOCUSED)) {
-        // Clear mouse buttons (400-407)
-        for (int i = 400; i < 408; i++) {
-            ctx->keys[i] = false;
+    if (glfwGetWindowAttrib(window, GLFW_FOCUSED)) {
+        for (int button = 0; button < 3; button++) {
+            ctx->keys[400 + button] = (glfwGetMouseButton(window, button) == GLFW_PRESS);
         }
-        // Clear modifier keys
+        if (!glfwGetWindowAttrib(window, GLFW_HOVERED)) {
+            for (int button = 0; button < 3; button++) {
+                ctx->keys[400 + button] = false;
+            }
+        }
+        glfwGetCursorPos(window, &ctx->mouse_x, &ctx->mouse_y);
+    } else {
+        for (int button = 0; button < 3; button++) {
+            ctx->keys[400 + button] = false;
+        }
         ctx->keys[GLFW_KEY_LEFT_SHIFT] = false;
         ctx->keys[GLFW_KEY_RIGHT_SHIFT] = false;
         ctx->keys[GLFW_KEY_LEFT_CONTROL] = false;
         ctx->keys[GLFW_KEY_RIGHT_CONTROL] = false;
         ctx->keys[GLFW_KEY_LEFT_ALT] = false;
         ctx->keys[GLFW_KEY_RIGHT_ALT] = false;
-        // Clear scroll
         ctx->wheel_delta = 0.0;
     }
 }
@@ -215,8 +208,9 @@ void GetCursorPos(int* x, int* y) {
         return;
     }
 
-    if (x) *x = (int)g_ctx->mouse_x;
-    if (y) *y = (int)g_ctx->mouse_y;
+    double scale = g_ctx->dpi_scale > 0.0 ? g_ctx->dpi_scale : 1.0;
+    if (x) *x = (int)(g_ctx->mouse_x * scale);
+    if (y) *y = (int)(g_ctx->mouse_y * scale);
 }
 
 void SetCursorPos(int x, int y) {
@@ -233,17 +227,24 @@ void ShowCursor(int show) {
     glfwSetInputMode(window, GLFW_CURSOR, show ? GLFW_CURSOR_NORMAL : GLFW_CURSOR_HIDDEN);
 }
 
-int GetCharInput(void) {
-    if (!g_ctx) return 0;
-    if (g_ctx->char_queue_head == g_ctx->char_queue_tail) return 0;
-    unsigned int cp = g_ctx->char_queue[g_ctx->char_queue_tail];
-    g_ctx->char_queue_tail = (g_ctx->char_queue_tail + 1) % 64;
-    return (int)cp;
-}
-
 int GetMouseWheelDelta(void) {
     if (!g_ctx) return 0;
-    int delta = (int)g_ctx->wheel_delta;
-    g_ctx->wheel_delta -= delta;
+    double wheel = g_ctx->wheel_delta;
+    if (wheel == 0.0) return 0;
+    if (wheel > 0.0) {
+        if (wheel < 1.0) {
+            g_ctx->wheel_delta = 0.0;
+            return 1;
+        }
+        int delta = (int)floor(wheel);
+        g_ctx->wheel_delta = wheel - delta;
+        return delta;
+    }
+    if (wheel > -1.0) {
+        g_ctx->wheel_delta = 0.0;
+        return -1;
+    }
+    int delta = (int)ceil(wheel);
+    g_ctx->wheel_delta = wheel - delta;
     return delta;
 }

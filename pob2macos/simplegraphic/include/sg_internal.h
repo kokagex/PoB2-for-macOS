@@ -160,11 +160,6 @@ typedef struct SGContext {
     double mouse_x;
     double mouse_y;
 
-    // Character input queue (ring buffer)
-    unsigned int char_queue[64];
-    int char_queue_head;
-    int char_queue_tail;
-
     // Mouse wheel delta accumulator
     double wheel_delta;
 
