@@ -13,8 +13,10 @@ test_results_*.md
 # Build output (assembled by scripts/build-app.sh)
 dist/
 
-# C++ build artifacts
-pob2macos/
+# C++ build artifacts (the SimpleGraphic and CharInput sources are tracked)
+pob2macos/*
+!pob2macos/simplegraphic/
+!pob2macos/char_input/
 pob2macos/simplegraphic/build/
 
 # TimelessJewel data: tracked despite *.zip rule (upstream data assets)
