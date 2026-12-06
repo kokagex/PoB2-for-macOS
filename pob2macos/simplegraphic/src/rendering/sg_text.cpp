@@ -1,8 +1,3 @@
-/*
- * SimpleGraphic - Text Rendering
- * FreeType-based text rendering with glyph atlas
- */
-
 #include "sg_internal.h"
 #include <ft2build.h>
 #include FT_FREETYPE_H
@@ -11,43 +6,53 @@
 #include <stdlib.h>
 #include <math.h>
 
-/* ===== Constants ===== */
-
 #define ATLAS_WIDTH 1024
-#define ATLAS_HEIGHT 1024
+#define ATLAS_HEIGHT 4096
 #define HASH_TABLE_SIZE 256
-#define MAX_GLYPHS_PER_ATLAS 512
+#define MAX_GLYPHS_PER_ATLAS 2048
+#define MIN_LOAD_SIZE 64
+#define DRAW_SCALE_FACTOR 0.85f
+#define FT_26_6_TO_PIXELS (1.0f / 64.0f)
+#define FONT_NAME "VAR"
+#define LATIN_FONT_PATH "runtime/fonts/LiberationSans-Regular.ttf"
+#define CJK_FONT_PATH "/System/Library/Fonts/ヒラギノ角ゴシック W3.ttc"
 
-/* ===== UTF-8 Decoder ===== */
+typedef struct SGFontFaceEx {
+    SGFontFace font;
+    FT_Face fallback;
+} SGFontFaceEx;
 
 static uint32_t sg_utf8_decode(const char** text) {
     const unsigned char* s = (const unsigned char*)*text;
-    uint32_t codepoint = 0;
-    int bytes = 0;
+    uint32_t codepoint;
+    int bytes;
 
     if (s[0] == 0) {
-        return 0;  // End of string
+        return 0;
     } else if ((s[0] & 0x80) == 0) {
-        // 1-byte sequence (ASCII)
         codepoint = s[0];
         bytes = 1;
     } else if ((s[0] & 0xE0) == 0xC0) {
-        // 2-byte sequence
-        if ((s[1] & 0xC0) != 0x80) return 0xFFFD;  // Invalid
-        codepoint = ((s[0] & 0x1F) << 6) | (s[1] & 0x3F);
+        codepoint = s[0] & 0x1F;
         bytes = 2;
     } else if ((s[0] & 0xF0) == 0xE0) {
-        // 3-byte sequence (Japanese characters)
-        if ((s[1] & 0xC0) != 0x80 || (s[2] & 0xC0) != 0x80) return 0xFFFD;
-        codepoint = ((s[0] & 0x0F) << 12) | ((s[1] & 0x3F) << 6) | (s[2] & 0x3F);
+        codepoint = s[0] & 0x0F;
         bytes = 3;
     } else if ((s[0] & 0xF8) == 0xF0) {
-        // 4-byte sequence
-        if ((s[1] & 0xC0) != 0x80 || (s[2] & 0xC0) != 0x80 || (s[3] & 0xC0) != 0x80) return 0xFFFD;
-        codepoint = ((s[0] & 0x07) << 18) | ((s[1] & 0x3F) << 12) | ((s[2] & 0x3F) << 6) | (s[3] & 0x3F);
+        codepoint = s[0] & 0x07;
         bytes = 4;
     } else {
-        return 0xFFFD;  // Invalid sequence
+        *text += 1;
+        return 0xFFFD;
+    }
+
+    for (int i = 1; i < bytes; i++) {
+        if (s[i] == 0) return 0;
+        if ((s[i] & 0xC0) != 0x80) {
+            *text += 1;
+            return 0xFFFD;
+        }
+        codepoint = (codepoint << 6) | (s[i] & 0x3F);
     }
 
     *text += bytes;
@@ -108,7 +113,17 @@ static bool sg_parse_escape_code(const char** text, float* color) {
     return false;
 }
 
-/* ===== Glyph Atlas Management ===== */
+static unsigned char* sg_gray_to_rgba(const unsigned char* gray, size_t pixel_count) {
+    unsigned char* rgba = (unsigned char*)calloc(pixel_count, 4);
+    if (!rgba) return NULL;
+    for (size_t i = 0; i < pixel_count; i++) {
+        rgba[i * 4 + 0] = 0xFF;
+        rgba[i * 4 + 1] = 0xFF;
+        rgba[i * 4 + 2] = 0xFF;
+        rgba[i * 4 + 3] = gray[i];
+    }
+    return rgba;
+}
 
 static SGGlyphAtlas* sg_create_glyph_atlas(SGContext* ctx) {
     if (!ctx || !ctx->renderer) return NULL;
@@ -118,21 +133,22 @@ static SGGlyphAtlas* sg_create_glyph_atlas(SGContext* ctx) {
 
     atlas->width = ATLAS_WIDTH;
     atlas->height = ATLAS_HEIGHT;
-    atlas->current_x = 0;
-    atlas->current_y = 0;
-    atlas->row_height = 0;
-    atlas->glyph_count = 0;
 
-    // Allocate zeroed buffer
-    atlas->buffer = (unsigned char*)calloc(ATLAS_WIDTH * ATLAS_HEIGHT, 1);
+    atlas->buffer = (unsigned char*)calloc((size_t)ATLAS_WIDTH * ATLAS_HEIGHT, 1);
     if (!atlas->buffer) {
         free(atlas);
         return NULL;
     }
 
-    // Create Metal texture
     if (ctx->renderer->create_texture) {
-        atlas->texture = ctx->renderer->create_texture(ATLAS_WIDTH, ATLAS_HEIGHT, atlas->buffer);
+        unsigned char* rgba = sg_gray_to_rgba(atlas->buffer, (size_t)ATLAS_WIDTH * ATLAS_HEIGHT);
+        if (!rgba) {
+            free(atlas->buffer);
+            free(atlas);
+            return NULL;
+        }
+        atlas->texture = ctx->renderer->create_texture(ATLAS_WIDTH, ATLAS_HEIGHT, rgba);
+        free(rgba);
         if (!atlas->texture) {
             free(atlas->buffer);
             free(atlas);
@@ -140,11 +156,10 @@ static SGGlyphAtlas* sg_create_glyph_atlas(SGContext* ctx) {
         }
     }
 
-    // Create hash table
     atlas->hash_size = HASH_TABLE_SIZE;
     atlas->hash_table = (SGGlyphCacheEntry**)calloc(HASH_TABLE_SIZE, sizeof(SGGlyphCacheEntry*));
     if (!atlas->hash_table) {
-        if (ctx->renderer->destroy_texture) {
+        if (ctx->renderer->destroy_texture && atlas->texture) {
             ctx->renderer->destroy_texture(atlas->texture);
         }
         free(atlas->buffer);
@@ -200,202 +215,188 @@ static SGGlyphCacheEntry* sg_find_glyph(SGGlyphAtlas* atlas, uint32_t codepoint)
     return NULL;
 }
 
-static SGGlyphCacheEntry* sg_rasterize_glyph(SGContext* ctx, FT_Face face, uint32_t codepoint, SGGlyphAtlas* atlas) {
+static FT_Face sg_select_face(FT_Face face, FT_Face fallback, uint32_t codepoint) {
+    if (fallback && FT_Get_Char_Index(face, codepoint) == 0 &&
+        FT_Get_Char_Index(fallback, codepoint) != 0) {
+        return fallback;
+    }
+    return face;
+}
+
+static SGGlyphCacheEntry* sg_rasterize_glyph(SGContext* ctx, FT_Face face, uint32_t codepoint,
+                                             SGGlyphAtlas* atlas, FT_Face fallback) {
     if (!ctx || !face || !atlas) return NULL;
 
-    // Check if atlas is full
     if (atlas->glyph_count >= MAX_GLYPHS_PER_ATLAS) {
-        fprintf(stderr, "Glyph atlas full, cannot rasterize more glyphs\n");
+        fputs("Glyph atlas full, cannot rasterize more glyphs\n", stderr);
         return NULL;
     }
 
-    // Load and render glyph
-    if (FT_Load_Char(face, codepoint, FT_LOAD_RENDER)) {
+    FT_Face source_face = sg_select_face(face, fallback, codepoint);
+    if (FT_Load_Char(source_face, codepoint, FT_LOAD_RENDER)) {
         fprintf(stderr, "Failed to load glyph for codepoint U+%04X\n", codepoint);
         return NULL;
     }
 
-    FT_GlyphSlot slot = face->glyph;
+    FT_GlyphSlot slot = source_face->glyph;
     FT_Bitmap* bitmap = &slot->bitmap;
+    unsigned int glyph_width = bitmap->width;
+    unsigned int glyph_rows = bitmap->rows;
 
-    // Check if glyph fits in current row
-    if (atlas->current_x + bitmap->width > atlas->width) {
-        // Move to next row
+    if (glyph_width > (unsigned int)atlas->width || glyph_rows > (unsigned int)atlas->height) {
+        fprintf(stderr, "Glyph U+%04X is larger than the atlas\n", codepoint);
+        return NULL;
+    }
+
+    if (atlas->current_x + glyph_width > (unsigned int)atlas->width) {
         atlas->current_x = 0;
         atlas->current_y += atlas->row_height;
         atlas->row_height = 0;
+    }
 
-        // Check if we have vertical space
-        if (atlas->current_y + bitmap->rows > atlas->height) {
-            fprintf(stderr, "Glyph atlas out of vertical space\n");
-            return NULL;
+    if (atlas->current_y + glyph_rows > (unsigned int)atlas->height) {
+        fputs("Glyph atlas out of vertical space\n", stderr);
+        return NULL;
+    }
+
+    for (unsigned int y = 0; y < glyph_rows; y++) {
+        for (unsigned int x = 0; x < glyph_width; x++) {
+            size_t atlas_x = atlas->current_x + x;
+            size_t atlas_y = atlas->current_y + y;
+            atlas->buffer[atlas_y * atlas->width + atlas_x] = bitmap->buffer[y * glyph_width + x];
         }
     }
 
-    // Copy bitmap to atlas buffer
-    for (unsigned int y = 0; y < bitmap->rows; y++) {
-        for (unsigned int x = 0; x < bitmap->width; x++) {
-            int atlas_x = atlas->current_x + x;
-            int atlas_y = atlas->current_y + y;
-            unsigned char pixel = bitmap->buffer[y * bitmap->width + x];
-            atlas->buffer[atlas_y * atlas->width + atlas_x] = pixel;
-        }
+    printf("RASTERIZE: codepoint=%c (U+%04X) size=%dx%d at atlas(%d,%d)\n",
+           (codepoint >= 0x20 && codepoint < 0x7F) ? (int)codepoint : '?', codepoint,
+           (int)glyph_width, (int)glyph_rows, atlas->current_x, atlas->current_y);
+
+    if (ctx->renderer && ctx->renderer->update_texture && atlas->texture) {
+        static int update_count = 0;
+        unsigned char* rgba = sg_gray_to_rgba(atlas->buffer, (size_t)atlas->width * atlas->height);
+        if (!rgba) return NULL;
+        update_count++;
+        printf("ATLAS-UPDATE: #%d frame=%u glyphs=%u codepoint=U+%04X size=%ux%u atlas(%d,%d)\n",
+               update_count, (unsigned int)ctx->frame_number, (unsigned int)(atlas->glyph_count + 1),
+               codepoint, glyph_width, glyph_rows, atlas->current_x, atlas->current_y);
+        ctx->renderer->update_texture(atlas->texture, rgba);
+        free(rgba);
     }
 
-    // Update texture
-    if (ctx->renderer->update_texture && atlas->texture) {
-        ctx->renderer->update_texture(atlas->texture, atlas->buffer);
-    }
-
-    // Create cache entry
     SGGlyphCacheEntry* entry = (SGGlyphCacheEntry*)calloc(1, sizeof(SGGlyphCacheEntry));
     if (!entry) return NULL;
 
     entry->codepoint = codepoint;
-    entry->advance_x = slot->advance.x >> 6;
+    entry->advance_x = (int)(slot->advance.x >> 6);
     entry->bitmap_left = slot->bitmap_left;
     entry->bitmap_top = slot->bitmap_top;
-    entry->width = bitmap->width;
-    entry->height = bitmap->rows;
+    entry->width = (int)glyph_width;
+    entry->height = (int)glyph_rows;
 
-    // Calculate UV coordinates
     entry->atlas_u0 = (float)atlas->current_x / atlas->width;
     entry->atlas_v0 = (float)atlas->current_y / atlas->height;
-    entry->atlas_u1 = (float)(atlas->current_x + bitmap->width) / atlas->width;
-    entry->atlas_v1 = (float)(atlas->current_y + bitmap->rows) / atlas->height;
+    entry->atlas_u1 = (float)(atlas->current_x + glyph_width) / atlas->width;
+    entry->atlas_v1 = (float)(atlas->current_y + glyph_rows) / atlas->height;
 
     entry->last_used_frame = ctx->frame_number;
 
-    // Add to hash table
     uint32_t hash = sg_hash_codepoint(codepoint, atlas->hash_size);
     entry->next = atlas->hash_table[hash];
     atlas->hash_table[hash] = entry;
 
-    // Update packing state
-    atlas->current_x += bitmap->width;
-    if ((int)bitmap->rows > atlas->row_height) {
-        atlas->row_height = bitmap->rows;
+    atlas->current_x += glyph_width;
+    if ((int)glyph_rows > atlas->row_height) {
+        atlas->row_height = (int)glyph_rows;
     }
     atlas->glyph_count++;
 
     return entry;
 }
 
-static SGGlyphCacheEntry* sg_get_glyph(SGContext* ctx, FT_Face face, uint32_t codepoint, SGGlyphAtlas* atlas) {
-    // Try to find in cache
+static SGGlyphCacheEntry* sg_get_glyph(SGContext* ctx, FT_Face face, uint32_t codepoint,
+                                       SGGlyphAtlas* atlas, FT_Face fallback) {
     SGGlyphCacheEntry* entry = sg_find_glyph(atlas, codepoint);
     if (entry) {
         entry->last_used_frame = ctx->frame_number;
         return entry;
     }
 
-    // Rasterize new glyph
-    return sg_rasterize_glyph(ctx, face, codepoint, atlas);
+    return sg_rasterize_glyph(ctx, face, codepoint, atlas, fallback);
 }
 
-/* ===== Font Management ===== */
-
-static const char* sg_get_font_path(const char* font_name) {
-    // Map font names to system fonts - use static strings to avoid memory issues
-    static const char* helvetica_path = "/System/Library/Fonts/Helvetica.ttc";
-    static const char* menlo_path = "/System/Library/Fonts/Menlo.ttc";
-
-    if (!font_name || font_name[0] == '\0' || strcmp(font_name, "VAR") == 0) {
-        return helvetica_path;
-    }
-
-    if (strcmp(font_name, "FIXED") == 0) {
-        return menlo_path;
-    }
-
-    // For custom font names, validate it's a reasonable path
-    // If empty or looks invalid, fall back to Monaco
-    if (strlen(font_name) < 3) {
-        fprintf(stderr, "Warning: Invalid font name '%s', using Helvetica\n", font_name);
-        return helvetica_path;
-    }
-
-    // Try as-is
-    return font_name;
-}
-
-static SGFontFace* sg_load_font(SGContext* ctx, const char* font_name, int size) {
+static SGFontFaceEx* sg_load_font(SGContext* ctx, int size) {
     if (!ctx || !ctx->freetype_library) return NULL;
 
     FT_Library ft_lib = (FT_Library)ctx->freetype_library;
 
-    // Check if font is already loaded
-    SGFontFace* font = ctx->font_cache;
-    while (font) {
-        if (strcmp(font->name, font_name ? font_name : "VAR") == 0 && font->size == size) {
-            return font;
+    int cache_count = 0;
+    for (SGFontFace* font = ctx->font_cache; font; font = font->next) {
+        if (strcmp(font->name, FONT_NAME) == 0 && font->size == size) {
+            return reinterpret_cast<SGFontFaceEx*>(font);
         }
-        font = font->next;
+        cache_count++;
     }
 
-    // Load new font
-    const char* font_path = sg_get_font_path(font_name);
+    printf("FONT-CACHE-MISS: name=%s size=%d frame=%u cache_count=%d\n",
+           FONT_NAME, size, (unsigned int)ctx->frame_number, cache_count);
 
-    // Validate font path before attempting to load
-    if (!font_path || font_path[0] == '\0') {
-        fprintf(stderr, "Error: Invalid font path (NULL or empty)\n");
-        return NULL;
-    }
-
-    // Check if file exists before loading
-    FILE* test_file = fopen(font_path, "r");
+    FILE* test_file = fopen(LATIN_FONT_PATH, "r");
     if (!test_file) {
-        fprintf(stderr, "Error: Font file not found: %s\n", font_path);
+        fprintf(stderr, "Error: Font file not found: %s\n", LATIN_FONT_PATH);
         return NULL;
     }
     fclose(test_file);
 
     FT_Face ft_face;
-    if (FT_New_Face(ft_lib, font_path, 0, &ft_face)) {
-        fprintf(stderr, "Error: FreeType failed to load font: %s\n", font_path);
+    if (FT_New_Face(ft_lib, LATIN_FONT_PATH, 0, &ft_face)) {
+        fprintf(stderr, "Error: FreeType failed to load font: %s\n", LATIN_FONT_PATH);
         return NULL;
     }
 
-    printf("Successfully loaded font: %s (size: %d)\n", font_path, size);
+    printf("Successfully loaded font: %s (size: %d)\n", LATIN_FONT_PATH, size);
 
-    int scaled_size = (int)(size * 0.85f);
-    if (scaled_size < 1) scaled_size = 1;
-    if (FT_Set_Pixel_Sizes(ft_face, 0, scaled_size)) {
+    if (FT_Set_Pixel_Sizes(ft_face, 0, size)) {
         fprintf(stderr, "Failed to set font size: %d\n", size);
         FT_Done_Face(ft_face);
         return NULL;
     }
 
-    // Create font face structure
-    SGFontFace* new_font = (SGFontFace*)calloc(1, sizeof(SGFontFace));
+    SGFontFaceEx* new_font = (SGFontFaceEx*)calloc(1, sizeof(SGFontFaceEx));
     if (!new_font) {
         FT_Done_Face(ft_face);
         return NULL;
     }
 
-    new_font->ft_face = ft_face;
-    new_font->size = size;
-    strncpy(new_font->name, font_name ? font_name : "VAR", 63);
-    new_font->name[63] = '\0';
+    new_font->font.ft_face = ft_face;
+    new_font->font.size = size;
+    strncpy(new_font->font.name, FONT_NAME, sizeof(new_font->font.name) - 1);
 
-    // Create glyph atlas
-    new_font->atlas = sg_create_glyph_atlas(ctx);
-    if (!new_font->atlas) {
+    if (FT_New_Face(ft_lib, CJK_FONT_PATH, 0, &new_font->fallback)) {
+        new_font->fallback = NULL;
+        fprintf(stderr, "Warning: CJK fallback font not found: %s\n", CJK_FONT_PATH);
+    } else if (FT_Set_Pixel_Sizes(new_font->fallback, 0, size)) {
+        FT_Done_Face(new_font->fallback);
+        new_font->fallback = NULL;
+        fputs("Warning: Failed to set CJK fallback font size\n", stderr);
+    } else {
+        printf("Loaded CJK fallback font: Hiragino Sans W3 (size: %d)\n", size);
+    }
+
+    new_font->font.atlas = sg_create_glyph_atlas(ctx);
+    if (!new_font->font.atlas) {
+        if (new_font->fallback) FT_Done_Face(new_font->fallback);
         FT_Done_Face(ft_face);
         free(new_font);
         return NULL;
     }
 
-    // Add to cache
-    new_font->next = ctx->font_cache;
-    ctx->font_cache = new_font;
+    new_font->font.next = ctx->font_cache;
+    ctx->font_cache = &new_font->font;
 
-    printf("Loaded font: %s at size %d\n", new_font->name, size);
+    printf("Loaded font: %s at size %d\n", FONT_NAME, size);
 
     return new_font;
 }
-
-/* ===== Initialization ===== */
 
 bool sg_text_init(SGContext* ctx) {
     if (!ctx) return false;
@@ -426,6 +427,11 @@ void sg_text_shutdown(SGContext* ctx) {
             sg_destroy_glyph_atlas(ctx, font->atlas);
         }
 
+        FT_Face fallback = reinterpret_cast<SGFontFaceEx*>(font)->fallback;
+        if (fallback) {
+            FT_Done_Face(fallback);
+        }
+
         if (font->ft_face) {
             FT_Done_Face((FT_Face)font->ft_face);
         }
@@ -444,150 +450,119 @@ void sg_text_shutdown(SGContext* ctx) {
     printf("Text rendering shutdown\n");
 }
 
-/* ===== Public API ===== */
+static bool sg_next_codepoint(const char** s, float* color, uint32_t* codepoint) {
+    while (**s) {
+        if (**s == '^' && sg_parse_escape_code(s, color)) continue;
+        *codepoint = sg_utf8_decode(s);
+        return *codepoint != 0;
+    }
+    return false;
+}
+
+static int sg_scaled(int value, float scale) {
+    return (int)lroundf((float)value * scale);
+}
+
+static int sg_scaled_extent(int value, float scale) {
+    int scaled = sg_scaled(value, scale);
+    return (scaled == 0 && value > 0) ? 1 : scaled;
+}
+
+static int sg_load_size(int height) {
+    return height > MIN_LOAD_SIZE ? height : MIN_LOAD_SIZE;
+}
+
+static SGGlyphCacheEntry* sg_glyph_for(SGFontFaceEx* font, uint32_t codepoint) {
+    return sg_get_glyph(g_ctx, (FT_Face)font->font.ft_face, codepoint, font->font.atlas, font->fallback);
+}
+
+static float sg_measure_scale(FT_Face face, int size, int height) {
+    float line_height = (float)(face->ascender - face->descender) * (float)size / (float)face->units_per_EM;
+    return (float)height / line_height;
+}
 
 void DrawString(int left, int top, int align, int height,
                 const char* font, const char* text) {
-    if (!g_ctx || !text) return;
+    (void)font;
+    if (height <= 0 || !text || !g_ctx) return;
 
-    // CRITICAL FIX: Always use default font to avoid FFI string corruption issues
-    // The font parameter from LuaJIT FFI may be corrupted, so we ignore it entirely
-    static const char* default_font = "VAR";
-
-    // Debug: Log first few DrawString calls
-    static int call_count = 0;
-    if (call_count < 3) {
-        printf("DEBUG: DrawString #%d - pos(%d,%d) align=%d height=%d using_default_font='%s'\n",
-               ++call_count, left, top, align, height, default_font);
-        if (text) {
-            // Print first 100 chars of text
-            size_t len = strlen(text);
-            if (len > 100) {
-                char preview[101];
-                strncpy(preview, text, 100);
-                preview[100] = '\0';
-                printf("       Text (first 100 chars): '%s'...\n", preview);
-            } else {
-                printf("       Full text: '%s'\n", text);
-            }
-        }
-    }
-
-    // Increment frame number
     g_ctx->frame_number++;
 
-    // Load font using default font only (ignore font parameter)
-    SGFontFace* font_face = sg_load_font(g_ctx, default_font, height);
+    int size = sg_load_size(height);
+    SGFontFaceEx* font_face = sg_load_font(g_ctx, size);
     if (!font_face) {
-        fprintf(stderr, "DrawString: Failed to load font\n");
+        fputs("DrawString: Failed to load font\n", stderr);
         return;
     }
 
-    FT_Face ft_face = (FT_Face)font_face->ft_face;
+    FT_Face ft_face = (FT_Face)font_face->font.ft_face;
+    float scale = ((float)height / (float)size) * DRAW_SCALE_FACTOR;
+    int ascender = (int)lroundf((float)ft_face->size->metrics.ascender * FT_26_6_TO_PIXELS * scale);
 
-    // Parse text and render glyphs
-    const char* s = text;
     float color[4] = {g_ctx->draw_color[0], g_ctx->draw_color[1], g_ctx->draw_color[2], g_ctx->draw_color[3]};
+    float scratch[4];
+    uint32_t codepoint;
 
-    // Calculate text width for alignment
     int text_width = 0;
-    const char* temp = text;
-    while (*temp) {
-        if (*temp == '^') {
-            float dummy[4];
-            if (sg_parse_escape_code(&temp, dummy)) {
-                continue;
-            }
-        }
-
-        uint32_t codepoint = sg_utf8_decode(&temp);
-        if (codepoint == 0) break;
-
-        SGGlyphCacheEntry* glyph = sg_get_glyph(g_ctx, ft_face, codepoint, font_face->atlas);
+    const char* s = text;
+    while (sg_next_codepoint(&s, scratch, &codepoint)) {
+        SGGlyphCacheEntry* glyph = sg_glyph_for(font_face, codepoint);
         if (glyph) {
-            text_width += glyph->advance_x;
+            text_width += sg_scaled(glyph->advance_x, scale);
         }
     }
 
-    // Calculate starting X position based on alignment
     int x = left;
     if (align == 1) {
-        // Center
         x = left - text_width / 2;
     } else if (align == 2) {
-        // Right
         x = left - text_width;
     }
 
-    // Apply ascender offset so text baseline aligns properly
-    FT_Size_Metrics metrics = ft_face->size->metrics;
-    int ascender = (int)(metrics.ascender >> 6);
-    int y = top + ascender;
+    int baseline = top + ascender;
 
-    // Render each glyph
-    while (*s) {
-        // Check for escape codes
-        if (*s == '^') {
-            if (sg_parse_escape_code(&s, color)) {
-                continue;
-            }
-        }
-
-        uint32_t codepoint = sg_utf8_decode(&s);
-        if (codepoint == 0) break;
-
-        SGGlyphCacheEntry* glyph = sg_get_glyph(g_ctx, ft_face, codepoint, font_face->atlas);
+    s = text;
+    while (sg_next_codepoint(&s, color, &codepoint)) {
+        SGGlyphCacheEntry* glyph = sg_glyph_for(font_face, codepoint);
         if (!glyph) continue;
 
-        // Calculate glyph position
-        int glyph_x = x + glyph->bitmap_left;
-        int glyph_y = y - glyph->bitmap_top;
+        int draw_width = sg_scaled_extent(glyph->width, scale);
+        int draw_height = sg_scaled_extent(glyph->height, scale);
 
-        // Render glyph (this will be handled by Metal renderer)
-        if (g_ctx->renderer && g_ctx->renderer->draw_glyph && glyph->width > 0 && glyph->height > 0) {
-            g_ctx->renderer->draw_glyph(font_face->atlas->texture, glyph_x, glyph_y,
-                                       glyph->width, glyph->height,
-                                       glyph->atlas_u0, glyph->atlas_v0,
-                                       glyph->atlas_u1, glyph->atlas_v1,
-                                       color[0], color[1], color[2], color[3]);
+        if (g_ctx->renderer && g_ctx->renderer->draw_glyph && draw_width > 0 && draw_height > 0) {
+            g_ctx->renderer->draw_glyph(font_face->font.atlas->texture,
+                                        x + sg_scaled(glyph->bitmap_left, scale),
+                                        baseline - sg_scaled(glyph->bitmap_top, scale),
+                                        draw_width, draw_height,
+                                        glyph->atlas_u0, glyph->atlas_v0,
+                                        glyph->atlas_u1, glyph->atlas_v1,
+                                        color[0], color[1], color[2], color[3]);
         }
 
-        x += glyph->advance_x;
+        x += sg_scaled(glyph->advance_x, scale);
     }
 }
 
 int DrawStringWidth(int height, const char* font, const char* text) {
-    if (!text || !g_ctx) return 0;
+    (void)font;
+    if (height <= 0 || !text || !g_ctx) return 0;
 
-    // Load font
-    SGFontFace* font_face = sg_load_font(g_ctx, font, height);
+    int size = sg_load_size(height);
+    SGFontFaceEx* font_face = sg_load_font(g_ctx, size);
     if (!font_face) {
-        // Fallback to simple approximation
-        int char_width = height / 2;
-        return (int)strlen(text) * char_width;
+        return (int)strlen(text) * (height / 2);
     }
 
-    FT_Face ft_face = (FT_Face)font_face->ft_face;
-
-    // Measure text width
+    float scale = sg_measure_scale((FT_Face)font_face->font.ft_face, size, height);
+    float scratch[4];
+    uint32_t codepoint;
     int width = 0;
     const char* s = text;
 
-    while (*s) {
-        // Skip escape codes
-        if (*s == '^') {
-            float dummy[4];
-            if (sg_parse_escape_code(&s, dummy)) {
-                continue;
-            }
-        }
-
-        uint32_t codepoint = sg_utf8_decode(&s);
-        if (codepoint == 0) break;
-
-        SGGlyphCacheEntry* glyph = sg_get_glyph(g_ctx, ft_face, codepoint, font_face->atlas);
+    while (sg_next_codepoint(&s, scratch, &codepoint)) {
+        SGGlyphCacheEntry* glyph = sg_glyph_for(font_face, codepoint);
         if (glyph) {
-            width += glyph->advance_x;
+            width += sg_scaled(glyph->advance_x, scale);
         }
     }
 
@@ -596,15 +571,15 @@ int DrawStringWidth(int height, const char* font, const char* text) {
 
 int DrawStringCursorIndex(int height, const char* font, const char* text,
                           int cursorX, int cursorY) {
+    (void)font;
     (void)cursorY;
+    if (height <= 0 || !text || !g_ctx) return 0;
 
-    if (!text || !g_ctx) return 0;
-
-    // Load font
-    SGFontFace* font_face = sg_load_font(g_ctx, font, height);
+    int size = sg_load_size(height);
+    SGFontFaceEx* font_face = sg_load_font(g_ctx, size);
     if (!font_face) {
-        // Fallback to simple approximation
         int char_width = height / 2;
+        if (char_width < 1) char_width = 1;
         int index = cursorX / char_width;
         int text_len = (int)strlen(text);
         if (index < 0) index = 0;
@@ -612,30 +587,21 @@ int DrawStringCursorIndex(int height, const char* font, const char* text,
         return index;
     }
 
-    FT_Face ft_face = (FT_Face)font_face->ft_face;
-
-    // Find cursor position
+    float scale = sg_measure_scale((FT_Face)font_face->font.ft_face, size, height);
+    float scratch[4];
+    uint32_t codepoint;
     int x = 0;
     int char_index = 0;
     const char* s = text;
 
-    while (*s) {
-        if (*s == '^') {
-            float dummy[4];
-            if (sg_parse_escape_code(&s, dummy)) {
-                continue;
-            }
-        }
-
-        uint32_t codepoint = sg_utf8_decode(&s);
-        if (codepoint == 0) break;
-
-        SGGlyphCacheEntry* glyph = sg_get_glyph(g_ctx, ft_face, codepoint, font_face->atlas);
+    while (sg_next_codepoint(&s, scratch, &codepoint)) {
+        SGGlyphCacheEntry* glyph = sg_glyph_for(font_face, codepoint);
         if (glyph) {
-            if (cursorX < x + glyph->advance_x / 2) {
+            int advance = sg_scaled(glyph->advance_x, scale);
+            if (cursorX < x + advance / 2) {
                 return char_index;
             }
-            x += glyph->advance_x;
+            x += advance;
         }
 
         char_index++;
@@ -645,9 +611,5 @@ int DrawStringCursorIndex(int height, const char* font, const char* text,
 }
 
 const char* StripEscapes(const char* text) {
-    if (!text) return NULL;
-
-    // TODO: Implement proper escape stripping
-    // For now, return original text
     return text;
 }
