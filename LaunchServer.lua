@@ -16,7 +16,7 @@ int bind(int sockfd, const struct sockaddr* addr, socklen_t addrlen);
 int listen(int sockfd, int backlog);
 int accept(int sockfd, struct sockaddr* addr, socklen_t* addrlen);
 int close(int fd);
-int fcntl(int fd, int cmd, int arg);
+int fcntl(int fd, int cmd, ...);
 int setsockopt(int sockfd, int level, int optname, const void* optval, socklen_t optlen);
 uint16_t htons(uint16_t hostshort);
 uint32_t htonl(uint32_t hostlong);
@@ -36,9 +36,9 @@ local O_NONBLOCK = 0x0004
 local EAGAIN = 35
 
 local function set_nonblock(fd)
-	local flags = C.fcntl(fd, F_GETFL, 0)
+	local flags = C.fcntl(fd, F_GETFL, ffi.new("int", 0))
 	if flags ~= -1 then
-		C.fcntl(fd, F_SETFL, bit.bor(flags, O_NONBLOCK))
+		C.fcntl(fd, F_SETFL, ffi.new("int", bit.bor(flags, O_NONBLOCK)))
 	end
 end
 

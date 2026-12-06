@@ -9,8 +9,7 @@
 // ~500MB in ~10s of active passive-tree manipulation — until VM exhaustion
 // aborts the AMD Metal driver inside amdMtl_DeviceAcquireEncoderIdAddr.
 //
-// We cannot rebuild the dylib (rebuilds break the UI, root cause unknown) and a
-// Lua-FFI drain crashes: draining from launch:OnFrame happens AFTER
+// A Lua-FFI drain crashes: draining from launch:OnFrame happens AFTER
 // metal_begin_frame, so it frees the current frame's not-yet-ended encoder and
 // Metal asserts in -[MTLCommandEncoder dealloc].
 //

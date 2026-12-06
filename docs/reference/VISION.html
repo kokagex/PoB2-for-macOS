@@ -105,10 +105,10 @@
 
 <h2 id="specs">4. 知らないと事故になる仕様</h2>
 
-<h3>4.1 描画ライブラリは作り直さない</h3>
-<p><code>runtime/SimpleGraphic.dylib</code> は作り直すと画面が壊れるので、固定の部品として git に入れてある。
-直すときは Lua 側の包み (ラッパー) で直す。
-決まりの正本は <code>pob2macos/.claude/CLAUDE.md</code> の Dylib Rule である。
+<h3>4.1 描画ライブラリは源から組み、画面を撮って比べる</h3>
+<p><code>runtime/</code> の dylib と <code>package/MacOS/luajit</code> は、Apple Silicon と Intel の両方入りで git に入れてある。
+源は <code>pob2macos/simplegraphic</code> と <code>pob2macos/char_input</code> で、<code>scripts/universal/deps.sh</code> (外の部品) と <code>scripts/universal/own.sh</code> (うちの部品) で組む。
+源を直して組み直したら、前の部品と同じビルドの画面を撮って比べる (2026-12 の作り直しで、ツリー・スキル・アイテム・計算・設定の 6 画面が撮影の揺れの範囲で一致した)。
 <code>pob2_launch.lua</code> の <code>ffi.cdef</code> に関数を足すときは、その関数が dylib にあるかを <code>test/unit/test_dylib_symbols.lua</code> が確かめる。</p>
 
 <h3>4.2 上流のコードはそのまま取り込む</h3>

@@ -51,8 +51,8 @@ open dist/PathOfBuilding.app
 src/                     上流 PoB と整合する Lua ソース (Modules, Classes, Data, Assets, Locales, Export)
 runtime/lua/             Lua ライブラリ (sha1, dkjson, socket, base64, xml)
 runtime/fonts/           macOS 専用フォント (LiberationSans 等は別配布)
-runtime/*.dylib          SimpleGraphic / libSimpleGraphic / CharInput
-                         (固定資産 — pob2macos の Dylib Rule によりリビルド禁止、tracked のまま配布)
+runtime/*.dylib          SimpleGraphic / CharInput / poolfix と glfw・freetype・zstd (arm64+x86_64、scripts/universal/own.sh で組む)
+runtime/lua/*.so         lcurl / lua-utf8 (arm64+x86_64)
 tree-data/               PoE2 passive tree (バージョン別 0_1〜0_4 + 共通 PNG)
 pob2_launch.lua          ルート起動スクリプト (CWD = Contents/Resources/ を仮定した相対参照)
 LaunchServer.lua         OAuth 用ローカルサーバー
@@ -60,7 +60,8 @@ manifest.xml             マニフェスト (バージョン、ファイル一�
 changelog.txt
 package/Info.plist       .app bundle テンプレート (top-level)
 package/Resources/       Info.plist + *.icns
-package/MacOS/PathOfBuilding   起動ランチャー (zsh script、luajit pob2_launch.lua を exec)
+package/MacOS/PathOfBuilding   起動ランチャー (zsh script、同じフォルダの luajit で pob2_launch.lua を exec)
+package/MacOS/luajit     LuaJIT (arm64+x86_64、scripts/universal/deps.sh で組む)
 pob2macos/tools/         SGPAK パッカー (rebuild_archives.sh)
 scripts/build-app.sh     .app 組み立てスクリプト (本ガイド)
 dist/                    ビルド出力 (gitignored)
@@ -80,7 +81,7 @@ dist/                    ビルド出力 (gitignored)
 6. `pob2macos/tools/rebuild_archives.sh` を `PATH_OF_BUILDING_RES` を渡して実行 → `Contents/Resources/archives/*.sgpak` を生成
 7. `--release` mode のみ: `xattr -cr` → `codesign --deep` → `zip -ryq` で配布用 zip を作成
 
-**注**: dylib (`SimpleGraphic.dylib` 他 2 つ) は `runtime/` 配下に tracked binary として持つ。pob2macos プロジェクトのルール (`pob2macos/.claude/CLAUDE.md` の Dylib Rule) により、SimpleGraphic.dylib のリビルドは UI を壊すため禁止。修正は Lua 側ラッパーで対応する建付け。
+**注**: dylib と luajit は `runtime/` と `package/MacOS/` に tracked binary として持つ。源を直したら `bash scripts/universal/own.sh` で組み直す (外の部品が無ければ `deps.sh` を先に回す)。
 
 ## 開発時 / Development Loop
 

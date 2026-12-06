@@ -1337,19 +1337,8 @@ end
 print("✓ Global functions registered")
 
 -- Add Path of Building paths to package.path
-package.path = package.path .. ";./runtime/lua/?.lua"
-package.path = package.path .. ";./runtime/lua/?/init.lua"  -- For sha1 module
-package.path = package.path .. ";./src/?.lua"
-package.path = package.path .. ";./src/Modules/?.lua"
-package.path = package.path .. ";./?.lua"
-
--- Add LuaRocks paths for modules like lcurl.safe
-local home = os.getenv("HOME")
-if home then
-    package.path = package.path .. ";" .. home .. "/.luarocks/share/lua/5.1/?.lua"
-    package.path = package.path .. ";" .. home .. "/.luarocks/share/lua/5.1/?/init.lua"
-    package.cpath = package.cpath .. ";" .. home .. "/.luarocks/lib/lua/5.1/?.so"
-end
+package.cpath = "./runtime/lua/?.so"
+package.path = "./?.lua;./runtime/lua/?.lua;./runtime/lua/?/init.lua;./src/?.lua;./src/Modules/?.lua"
 
 print("✓ Lua package paths configured")
 print("")
@@ -1379,7 +1368,7 @@ print("Working directory set to: " .. script_path)
 print("")
 
 -- Archive API capability check: ffi.cdef は宣言するだけで、シンボル解決は
--- 初回呼び出し時の dlsym まで遅延される。本番 dylib (リビルド禁止) は
+-- 初回呼び出し時の dlsym まで遅延される。本番 dylib は
 -- SG_Archive* を export していないため、呼び出し時に毎回
 -- "dlsym: symbol not found" の WARNING が出ていた (2026-06-10 修正)。
 -- 起動時に一度だけ probe して、無ければアーカイブ機能を明示的に無効化する。

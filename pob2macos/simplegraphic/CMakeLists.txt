@@ -31,12 +31,6 @@ pkg_check_modules(GLFW REQUIRED glfw3)
 # FreeType for text rendering
 pkg_check_modules(FREETYPE REQUIRED freetype2)
 
-# Lua (prefer LuaJIT, fallback to Lua 5.1)
-pkg_check_modules(LUA luajit)
-if(NOT LUA_FOUND)
-    pkg_check_modules(LUA REQUIRED lua5.1)
-endif()
-
 # zlib for compression
 find_package(ZLIB REQUIRED)
 
@@ -129,7 +123,6 @@ target_include_directories(simplegraphic
         ${CMAKE_CURRENT_SOURCE_DIR}/src/utilities
         ${GLFW_INCLUDE_DIRS}
         ${FREETYPE_INCLUDE_DIRS}
-        ${LUA_INCLUDE_DIRS}
         ${ZSTD_INCLUDE_DIRS}
 )
 
@@ -155,11 +148,10 @@ target_compile_options(simplegraphic PRIVATE
 
 # Link libraries
 target_link_libraries(simplegraphic
-    ${GLFW_LIBRARIES}
-    ${FREETYPE_LIBRARIES}
-    ${LUA_LIBRARIES}
+    ${GLFW_LINK_LIBRARIES}
+    ${FREETYPE_LINK_LIBRARIES}
     ZLIB::ZLIB
-    ${ZSTD_LIBRARIES}
+    ${ZSTD_LINK_LIBRARIES}
 )
 
 if(SG_BACKEND STREQUAL "metal")
@@ -212,6 +204,5 @@ message(STATUS "Build type: ${CMAKE_BUILD_TYPE}")
 message(STATUS "Graphics backend: ${SG_BACKEND}")
 message(STATUS "GLFW: ${GLFW_VERSION}")
 message(STATUS "FreeType: ${FREETYPE_VERSION}")
-message(STATUS "Lua: ${LUA_VERSION}")
 message(STATUS "Install prefix: ${CMAKE_INSTALL_PREFIX}")
 message(STATUS "=================================")
