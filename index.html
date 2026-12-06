@@ -24,7 +24,7 @@
   "offers": {"@type": "Offer", "price": "0", "priceCurrency": "JPY"},
   "inLanguage": "ja",
   "downloadUrl": "https://github.com/kokagex/PoB2-for-macOS/releases/latest",
-  "softwareVersion": "0.19.0",
+  "softwareVersion": "0.19.1",
   "url": "https://kokagex.github.io/PoB2-for-macOS/",
   "description": "Path of Building Community の PoE2 ビルドプランナーを、日本語表示で macOS 上でネイティブに動かす非公式ポート。"
 }
@@ -73,12 +73,11 @@ footer{margin-top:64px;font-size:.9rem;color:#555}
 <img src="images/ja-items.png" width="1600" height="928" alt="PoB2 日本語版 for Mac のアイテム画面。装備スロットとアイテム名が日本語で表示されている" loading="lazy">
 
 <h2>ダウンロードとインストール</h2>
-<h3>前もって必要なもの</h3>
-<p>アプリは次の物を Mac の中から読んで起動します。zip には入っていません。</p>
+<h3>動く Mac</h3>
+<p>Apple Silicon（M1〜）の Mac と Intel の Mac のどちらでも、zip を開くだけで動きます。動くのに要る物は全部アプリの中に入っていて、Homebrew などの準備は要りません。</p>
 <ul>
-<li>Homebrew（Intel の場所 <code>/usr/local</code>）の luajit、glfw、freetype、zstd：<code>brew install luajit glfw freetype zstd luarocks</code></li>
-<li>LuaRocks の Lua 5.1 向けの lua-curl と luautf8（<code>~/.luarocks</code> に入れる）：<code>luarocks --lua-version 5.1 --local install lua-curl</code> と <code>luarocks --lua-version 5.1 --local install luautf8</code></li>
-<li>作者の Mac（Intel）で動かしています。まっさらな Mac や Apple Silicon の Mac で、上のコマンドだけで動くかの確認はまだです</li>
+<li>Intel：作者の Mac（macOS 26）で確かめています</li>
+<li>Apple Silicon：GitHub の Apple Silicon の機（macOS 15）で、起動、ツリーの表示、テストまで確かめました。実機ではまだ確かめていません</li>
 </ul>
 <h3>手順</h3>
 <ol>
@@ -110,7 +109,7 @@ xattr -cr PathOfBuilding.app</code></pre>
 <h3>Windows 版はありますか？</h3>
 <p>このプロジェクトは macOS 向けのポートで、Windows 版はありません。Windows で使う場合は、本家の <a href="https://github.com/PathOfBuildingCommunity/PathOfBuilding-PoE2">PathOfBuilding-PoE2</a> を利用してください。</p>
 <h3>Mac で PoB2 は動きますか？</h3>
-<p>macOS（Metal）でネイティブに動くよう移植しています。インストール手順は上の「ダウンロードとインストール」を参照してください。</p>
+<p>macOS（Metal）でネイティブに動くよう移植しています。Apple Silicon（M1〜）の Mac と Intel の Mac の両方に対応しています。インストール手順は上の「ダウンロードとインストール」を参照してください。</p>
 <h3>自分のキャラクターをインポートできますか？</h3>
 <p>キャラクター選択によるインポートは未実装です。poe.ninja など外部サービスにある PoB リンクを貼り付けてインポートできます。</p>
 <h3>起動前にターミナルで実行するコマンドは何ですか？</h3>
