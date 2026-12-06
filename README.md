@@ -12,10 +12,9 @@ An unofficial macOS native port of the PoE2 build planner developed by [Path of 
 
 ## インストール / Installation
 
-前もって必要なもの (アプリは次の物を Mac の中から読んで起動します。zip には入っていません):
-- Homebrew (Intel の場所 `/usr/local`) の luajit、glfw、freetype、zstd: `brew install luajit glfw freetype zstd luarocks`
-- LuaRocks の Lua 5.1 向けの lua-curl と luautf8 (`~/.luarocks` に入れる): `luarocks --lua-version 5.1 --local install lua-curl` と `luarocks --lua-version 5.1 --local install luautf8`
-- 作者の Mac (Intel) で動かしています。まっさらな Mac や Apple Silicon の Mac で、上のコマンドだけで動くかの確認はまだです
+Apple Silicon の Mac と Intel の Mac のどちらでも、zip を開くだけで動きます (動くのに要る物は全部 `.app` の中に入っています。Homebrew や LuaRocks は要りません)。
+- Intel: 作者の Mac (macOS 26) で確かめています
+- Apple Silicon: GitHub の Apple Silicon の機 (macOS 15) で、起動、ツリーの表示、テストまで確かめました。実機ではまだ確かめていません
 
 1. Releases ページから `.zip` をダウンロードして解凍
 2. `PathOfBuilding.app` を好きな場所に配置（Applications フォルダ推奨）
@@ -30,10 +29,9 @@ xattr -cr PathOfBuilding.app
 
 ---
 
-Prerequisites (the app loads these from your Mac at launch; they are not in the zip):
-- Homebrew (Intel prefix `/usr/local`) luajit, glfw, freetype, zstd: `brew install luajit glfw freetype zstd luarocks`
-- lua-curl and luautf8 for Lua 5.1 via LuaRocks (in `~/.luarocks`): `luarocks --lua-version 5.1 --local install lua-curl` and `luarocks --lua-version 5.1 --local install luautf8`
-- Tested on the author's Intel Mac only; not yet checked whether these commands alone are enough on a clean Mac or on Apple Silicon
+Runs on both Apple Silicon and Intel Macs straight from the zip (everything it needs is inside the `.app`; no Homebrew or LuaRocks required).
+- Intel: tested on the author's Mac (macOS 26)
+- Apple Silicon: launch, passive tree rendering, and tests checked on a GitHub Apple Silicon runner (macOS 15); not yet tested on real hardware
 
 1. Download the `.zip` from the Releases page and extract it
 2. Place `PathOfBuilding.app` wherever you like (Applications folder recommended)
@@ -81,6 +79,16 @@ If you find any bugs or crashes, please report them on [Issues](https://github.c
 ---
 
 ## バージョン履歴 / Version History
+
+### v0.19.1 (2026-12-06)
+
+- Apple Silicon (M1〜) と Intel の両方で動く形 (universal) にし、動くのに要る物を全部 `.app` に入れた。Homebrew と LuaRocks の準備は要らなくなった
+- Apple Silicon は GitHub の Apple Silicon の機で起動、ツリーの表示、テストまで確かめた (実機は未確認)
+
+---
+
+- Universal build for Apple Silicon (M1 and later) and Intel; everything the app needs is bundled in the `.app`, so Homebrew and LuaRocks are no longer required
+- Apple Silicon checked on a GitHub Apple Silicon runner (launch, tree rendering, tests); not yet tested on real hardware
 
 ### v0.19.0 (2026-12-06)
 

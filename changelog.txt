@@ -1,3 +1,14 @@
+VERSION[0.19.1][2026/12/06]
+
+--- Apple Silicon と Intel の両方で動く形に / Universal build for Apple Silicon and Intel ---
+* Apple Silicon (M1〜) と Intel の両方で動く形 (universal) にし、動くのに要る物 (luajit、描画の部品、lcurl、lua-utf8) を全部 .app に入れた。Homebrew と LuaRocks の準備は要らない
+* Apple Silicon は GitHub の Apple Silicon の機で起動、ツリーの表示、テストまで確かめた (実機は未確認)
+* ※ zip の再ダウンロード(再インストール)が必要です
+
+* Universal build for Apple Silicon (M1 and later) and Intel. Everything the app needs (luajit, the renderer, lcurl, lua-utf8) is bundled in the .app; Homebrew and LuaRocks are no longer required
+* Apple Silicon checked on a GitHub Apple Silicon runner (launch, tree rendering, tests); not yet tested on real hardware
+* Note: a fresh zip download (reinstall) is required.
+
 VERSION[0.19.0][2026/12/06]
 
 --- 上流 dev 97b8e1d34 までを同期 (Phase 14 + 15) / Sync upstream dev through 97b8e1d34 (Phase 14 + 15) ---

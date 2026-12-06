@@ -14,8 +14,8 @@ ls dist/PathOfBuilding-macOS-0.3.0.zip
 
 ## 必要なもの / Requirements
 
-- macOS (Apple Silicon, ARM64)
-- LuaJIT (`/usr/local/bin/luajit` — `package/MacOS/PathOfBuilding` ランチャースクリプトが exec する)
+- macOS (組む Mac は Intel でも Apple Silicon でもよい。配る物は arm64 + x86_64)
+- LuaJIT は git に入った `package/MacOS/luajit` を使う (ランチャーが exec する。組み直しは `scripts/universal/deps.sh`)
 - Python 3 + `pip install zstandard` (SGPAK アーカイブパッカー)
 - `codesign` (macOS 標準、リリースビルド時のみ)
 - `pob2macos/` ローカル clone (gitignored、C++ 側プロジェクト) — `tools/pak_builder.py`, `tools/rebuild_archives.sh` が必要
