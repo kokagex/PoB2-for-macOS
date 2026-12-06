@@ -38,3 +38,6 @@ tmp/
 *.lua.bak
 *.dylib.bak*
 *.log
+
+# Universal deps (scripts/universal/deps.sh)
+build/
