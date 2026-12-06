@@ -27,6 +27,9 @@ typedef struct TextVertex {
     // Total: 36 bytes - matches stride below
 } TextVertex;
 
+#define METAL_FRAMES_IN_FLIGHT 3
+#define METAL_VERTEX_CAPACITY 200000
+
 typedef struct MetalContext {
     id<MTLDevice> device;
     id<MTLCommandQueue> commandQueue;
@@ -35,24 +38,29 @@ typedef struct MetalContext {
     id<MTLLibrary> library;
     id<MTLSamplerState> samplerState;
 
-    // Frame resources
     id<MTLCommandBuffer> commandBuffer;
     id<MTLRenderCommandEncoder> renderEncoder;
     id<CAMetalDrawable> currentDrawable;
 
-    // Unified batch rendering
-    id<MTLBuffer> textVertexBuffer;
-    NSUInteger textVertexBufferSize;
+    id<MTLBuffer> vertexBuffers[METAL_FRAMES_IN_FLIGHT];
+    id<MTLBuffer> currentVertexBuffer;
+    NSUInteger vertexBufferSize;
     NSUInteger textVertexCount;
-    id<MTLTexture> currentTexture;  // Unified texture state for both atlas and images
+    NSUInteger flushedVertexCount;
+    id<MTLTexture> currentTexture;
+    NSUInteger frameIndex;
+    dispatch_semaphore_t frameSlots;
+    bool frameHoldsSlot;
 
-    // Dummy white texture for solid color rendering
     id<MTLTexture> dummyWhiteTexture;
 
-    // Drawing state
     float clearColor[4];
     float drawColor[4];
 } MetalContext;
+
+typedef struct QuadCorner {
+    float x, y, s, t;
+} QuadCorner;
 
 /* ===== Forward Declarations ===== */
 
@@ -64,8 +72,6 @@ static void metal_present(SGContext* ctx);
 static void metal_set_clear_color(float r, float g, float b, float a);
 static void metal_set_draw_color(float r, float g, float b, float a);
 static void metal_set_viewport(int x, int y, int width, int height);
-static void metal_set_clip_rect(int x, int y, int width, int height);
-static void metal_reset_clip_rect(void);
 static void* metal_create_texture(int width, int height, const void* data);
 static void* metal_create_compressed_texture(int width, int height, uint32_t format, const void* data, size_t dataSize);
 static void* metal_create_compressed_texture_array(int width, int height, uint32_t format, const void* dds_tex_ptr, const void* decompressed_data_ptr);
@@ -187,10 +193,12 @@ static bool metal_init(SGContext* ctx) {
     metal->metalLayer.device = metal->device;
     metal->metalLayer.pixelFormat = MTLPixelFormatBGRA8Unorm;
     metal->metalLayer.framebufferOnly = YES;
+    metal->metalLayer.opaque = YES;
 
     // Set layer size
     CGSize drawableSize = CGSizeMake(ctx->width, ctx->height);
     metal->metalLayer.drawableSize = drawableSize;
+    metal->metalLayer.contentsScale = ctx->dpi_scale;
 
     // Attach layer to window
     NSView* contentView = [nsWindow contentView];
@@ -282,11 +290,13 @@ static bool metal_init(SGContext* ctx) {
     samplerDesc.rAddressMode = MTLSamplerAddressModeClampToEdge;  // Layer axis - Required for texture2d_array
     metal->samplerState = [metal->device newSamplerStateWithDescriptor:samplerDesc];
 
-    // Allocate text vertex buffer (initial size: 10000 vertices)
-    metal->textVertexBufferSize = 10000 * sizeof(TextVertex);
-    metal->textVertexBuffer = [metal->device newBufferWithLength:metal->textVertexBufferSize
-                                                         options:MTLResourceStorageModeShared];
-    metal->textVertexCount = 0;
+    metal->vertexBufferSize = METAL_VERTEX_CAPACITY * sizeof(TextVertex);
+    for (int i = 0; i < METAL_FRAMES_IN_FLIGHT; i++) {
+        metal->vertexBuffers[i] = [metal->device newBufferWithLength:metal->vertexBufferSize
+                                                             options:MTLResourceStorageModeShared];
+    }
+    metal->currentVertexBuffer = metal->vertexBuffers[0];
+    metal->frameSlots = dispatch_semaphore_create(METAL_FRAMES_IN_FLIGHT);
 
     // Store in renderer
     ctx->renderer->backend_data = metal;
@@ -300,7 +310,7 @@ static bool metal_init(SGContext* ctx) {
     dummyDesc.height = 1;
     dummyDesc.arrayLength = 1;  // Single layer
     dummyDesc.usage = MTLTextureUsageShaderRead;
-    dummyDesc.storageMode = MTLStorageModeManaged;
+    dummyDesc.storageMode = MTLStorageModeShared;
     dummyDesc.mipmapLevelCount = 1;
 
     metal->dummyWhiteTexture = [metal->device newTextureWithDescriptor:dummyDesc];
@@ -335,24 +345,38 @@ static void metal_shutdown(SGContext* ctx) {
     ctx->renderer->backend_data = NULL;
 }
 
+static void metal_release_frame_slot(MetalContext* metal) {
+    if (metal->frameSlots && metal->frameHoldsSlot) {
+        metal->frameHoldsSlot = false;
+        dispatch_semaphore_signal(metal->frameSlots);
+    }
+}
+
 static void metal_begin_frame(SGContext* ctx) {
     if (!ctx || !ctx->renderer) return;
 
     MetalContext* metal = (MetalContext*)ctx->renderer->backend_data;
     if (!metal) return;
 
-    // Reset unified batch state
+    if (metal->frameSlots) {
+        dispatch_semaphore_wait(metal->frameSlots, DISPATCH_TIME_FOREVER);
+        metal->frameHoldsSlot = true;
+    }
+
     metal->textVertexCount = 0;
+    metal->flushedVertexCount = 0;
     metal->currentTexture = nil;
+    metal->frameIndex = (metal->frameIndex + 1) % METAL_FRAMES_IN_FLIGHT;
+    metal->currentVertexBuffer = metal->vertexBuffers[metal->frameIndex];
 
-    // Get next drawable
     metal->currentDrawable = [metal->metalLayer nextDrawable];
-    if (!metal->currentDrawable) return;
+    if (!metal->currentDrawable) {
+        metal_release_frame_slot(metal);
+        return;
+    }
 
-    // Create command buffer
     metal->commandBuffer = [metal->commandQueue commandBuffer];
 
-    // Create render pass descriptor
     MTLRenderPassDescriptor* renderPass = [MTLRenderPassDescriptor renderPassDescriptor];
     renderPass.colorAttachments[0].texture = metal->currentDrawable.texture;
     renderPass.colorAttachments[0].loadAction = MTLLoadActionClear;
@@ -364,39 +388,51 @@ static void metal_begin_frame(SGContext* ctx) {
         metal->clearColor[3]
     );
 
-    // Create render command encoder (keep it open for drawing)
     metal->renderEncoder = [metal->commandBuffer renderCommandEncoderWithDescriptor:renderPass];
+
+    MTLScissorRect fullScreen = { 0, 0, metal->currentDrawable.texture.width, metal->currentDrawable.texture.height };
+    [metal->renderEncoder setScissorRect:fullScreen];
+}
+
+static void metal_flush_batch(MetalContext* metal) {
+    if (metal->currentTexture && metal->textVertexCount > metal->flushedVertexCount) {
+        [metal->renderEncoder setRenderPipelineState:metal->pipelineState];
+        [metal->renderEncoder setVertexBuffer:metal->currentVertexBuffer offset:0 atIndex:0];
+        [metal->renderEncoder setFragmentTexture:metal->currentTexture atIndex:0];
+        [metal->renderEncoder setFragmentSamplerState:metal->samplerState atIndex:0];
+        [metal->renderEncoder drawPrimitives:MTLPrimitiveTypeTriangle
+                                  vertexStart:metal->flushedVertexCount
+                                  vertexCount:metal->textVertexCount - metal->flushedVertexCount];
+    }
+    metal->flushedVertexCount = metal->textVertexCount;
 }
 
 static void metal_end_frame(SGContext* ctx) {
     if (!ctx || !ctx->renderer) return;
 
     MetalContext* metal = (MetalContext*)ctx->renderer->backend_data;
-    if (!metal || !metal->renderEncoder) return;
+    if (!metal) return;
+    if (!metal->renderEncoder) {
+        metal_release_frame_slot(metal);
+        return;
+    }
 
     @try {
-        // Flush any remaining unified batch rendering (both text and images)
-        if (metal->textVertexCount > 0 && metal->currentTexture) {
-            [metal->renderEncoder setRenderPipelineState:metal->pipelineState];
-            [metal->renderEncoder setVertexBuffer:metal->textVertexBuffer offset:0 atIndex:0];
-            [metal->renderEncoder setFragmentTexture:metal->currentTexture atIndex:0];
-            [metal->renderEncoder setFragmentSamplerState:metal->samplerState atIndex:0];
-            [metal->renderEncoder drawPrimitives:MTLPrimitiveTypeTriangle
-                                      vertexStart:0
-                                      vertexCount:metal->textVertexCount];
-            metal->textVertexCount = 0;
-        }
+        metal_flush_batch(metal);
+        metal->textVertexCount = 0;
+        metal->flushedVertexCount = 0;
 
-        // End encoding
         [metal->renderEncoder endEncoding];
         metal->renderEncoder = nil;
 
-        // Present drawable
-        static int present_count = 0;
-        if (present_count < 3 || present_count % 60 == 0) {
-            printf("DEBUG: Metal presenting drawable #%d\n", present_count);
+        dispatch_semaphore_t frameSlots = metal->frameSlots;
+        if (frameSlots) {
+            [metal->commandBuffer addCompletedHandler:^(id<MTLCommandBuffer> buffer) {
+                (void)buffer;
+                dispatch_semaphore_signal(frameSlots);
+            }];
+            metal->frameHoldsSlot = false;
         }
-        present_count++;
 
         [metal->commandBuffer presentDrawable:metal->currentDrawable];
         [metal->commandBuffer commit];
@@ -441,58 +477,32 @@ static void metal_set_draw_color(float r, float g, float b, float a) {
 }
 
 static void metal_set_viewport(int x, int y, int width, int height) {
-    (void)x; (void)y; (void)width; (void)height;
-    // TODO: Implement viewport
-}
-
-static void metal_flush_batch(MetalContext* metal) {
-    if (metal->textVertexCount > 0 && metal->currentTexture) {
-        [metal->renderEncoder setRenderPipelineState:metal->pipelineState];
-        [metal->renderEncoder setVertexBuffer:metal->textVertexBuffer offset:0 atIndex:0];
-        [metal->renderEncoder setFragmentTexture:metal->currentTexture atIndex:0];
-        [metal->renderEncoder setFragmentSamplerState:metal->samplerState atIndex:0];
-        [metal->renderEncoder drawPrimitives:MTLPrimitiveTypeTriangle
-                                  vertexStart:0
-                                  vertexCount:metal->textVertexCount];
-        metal->textVertexCount = 0;
-    }
-}
-
-static void metal_set_clip_rect(int x, int y, int width, int height) {
     if (!g_ctx || !g_ctx->renderer) return;
-    MetalContext* metal = (MetalContext*)g_ctx->renderer->backend_data;
-    if (!metal || !metal->renderEncoder || !metal->currentDrawable) return;
 
-    // Flush pending batch before changing scissor state
+    MetalContext* metal = (MetalContext*)g_ctx->renderer->backend_data;
+    if (!metal || !metal->renderEncoder) return;
+
     metal_flush_batch(metal);
 
-    // Get drawable size for clamping
-    NSUInteger drawableW = metal->currentDrawable.texture.width;
-    NSUInteger drawableH = metal->currentDrawable.texture.height;
+    NSUInteger sx = (NSUInteger)(NSInteger)x;
+    NSUInteger sy = (NSUInteger)(NSInteger)y;
+    NSUInteger sw = (NSUInteger)(NSInteger)width;
+    NSUInteger sh = (NSUInteger)(NSInteger)height;
 
-    // Clamp to drawable bounds (Metal crashes if rect exceeds drawable)
-    NSUInteger sx = (NSUInteger)MAX(0, x);
-    NSUInteger sy = (NSUInteger)MAX(0, y);
-    NSUInteger sw = (NSUInteger)MAX(1, MIN(width, (int)(drawableW - sx)));
-    NSUInteger sh = (NSUInteger)MAX(1, MIN(height, (int)(drawableH - sy)));
+    if (metal->currentDrawable) {
+        NSUInteger drawableW = metal->currentDrawable.texture.width;
+        NSUInteger drawableH = metal->currentDrawable.texture.height;
+
+        if (sx >= drawableW) sx = drawableW > 0 ? drawableW - 1 : 0;
+        if (sy >= drawableH) sy = drawableH > 0 ? drawableH - 1 : 0;
+        if (sx + sw > drawableW) sw = drawableW - sx;
+        if (sy + sh > drawableH) sh = drawableH - sy;
+        if (sw == 0) sw = 1;
+        if (sh == 0) sh = 1;
+    }
 
     MTLScissorRect scissor = { sx, sy, sw, sh };
     [metal->renderEncoder setScissorRect:scissor];
-}
-
-static void metal_reset_clip_rect(void) {
-    if (!g_ctx || !g_ctx->renderer) return;
-    MetalContext* metal = (MetalContext*)g_ctx->renderer->backend_data;
-    if (!metal || !metal->renderEncoder || !metal->currentDrawable) return;
-
-    // Flush pending batch before resetting scissor
-    metal_flush_batch(metal);
-
-    // Reset to full drawable size
-    NSUInteger drawableW = metal->currentDrawable.texture.width;
-    NSUInteger drawableH = metal->currentDrawable.texture.height;
-    MTLScissorRect fullScreen = { 0, 0, drawableW, drawableH };
-    [metal->renderEncoder setScissorRect:fullScreen];
 }
 
 static void* metal_create_texture(int width, int height, const void* data) {
@@ -501,61 +511,34 @@ static void* metal_create_texture(int width, int height, const void* data) {
     MetalContext* metal = (MetalContext*)g_ctx->renderer->backend_data;
     if (!metal || !metal->device) return NULL;
 
-    // Determine pixel format based on data structure
-    // Heuristic: If data is provided and appears to be RGBA (4 bytes per pixel), use RGBA8Unorm
-    // Otherwise use R8Unorm for glyph atlas
-    MTLPixelFormat pixelFormat = MTLPixelFormatR8Unorm;
-    NSUInteger bytesPerRow = width;
+    printf("Metal: Creating RGBA texture %dx%d\n", width, height);
 
-    // If we have data, check if it looks like RGBA (heuristic: width * height * 4 bytes)
-    // For actual images loaded via stb_image, we force RGBA format
-    // This is a simple heuristic - in production, you'd pass format explicitly
-    if (data) {
-        // Check if this is likely an RGBA texture by looking at typical image sizes
-        // Glyph atlas is always 1024x1024 with R8 format
-        // Images vary in size and use RGBA
-        if (width != 1024 || height != 1024) {
-            // Likely an image, not glyph atlas
-            pixelFormat = MTLPixelFormatRGBA8Unorm;
-            bytesPerRow = width * 4;
-            printf("Metal: Creating RGBA texture %dx%d\n", width, height);
-        } else {
-            printf("Metal: Creating R8 texture (glyph atlas) %dx%d\n", width, height);
-        }
-    }
-
-    // Create texture descriptor as texture2d_array with arrayLength=1
-    // This ensures all textures use the same shader code path
     MTLTextureDescriptor* desc = [MTLTextureDescriptor new];
-    desc.textureType = MTLTextureType2DArray;  // Array type, even for single images
+    desc.textureType = MTLTextureType2DArray;
     desc.width = width;
     desc.height = height;
-    desc.arrayLength = 1;  // Single layer for non-array textures
-    desc.pixelFormat = pixelFormat;
+    desc.arrayLength = 1;
+    desc.pixelFormat = MTLPixelFormatRGBA8Unorm;
     desc.usage = MTLTextureUsageShaderRead;
-    desc.storageMode = MTLStorageModeManaged;
+    desc.storageMode = MTLStorageModeShared;
     desc.mipmapLevelCount = 1;
 
-    // Create texture
     id<MTLTexture> texture = [metal->device newTextureWithDescriptor:desc];
     if (!texture) {
         fprintf(stderr, "Metal: Failed to create texture array\n");
         return NULL;
     }
 
-    // Upload initial data if provided (to layer 0)
     if (data) {
-        MTLRegion region = MTLRegionMake2D(0, 0, width, height);
-        NSUInteger bytesPerImage = bytesPerRow * height;
-        [texture replaceRegion:region
+        NSUInteger bytesPerRow = (NSUInteger)(width * 4);
+        [texture replaceRegion:MTLRegionMake2D(0, 0, width, height)
                    mipmapLevel:0
-                         slice:0  // Layer 0
+                         slice:0
                      withBytes:data
                    bytesPerRow:bytesPerRow
-                 bytesPerImage:bytesPerImage];
+                 bytesPerImage:bytesPerRow * height];
     }
 
-    // Retain the texture to keep it alive
     return (__bridge_retained void*)texture;
 }
 
@@ -749,6 +732,48 @@ static void metal_update_texture(void* texture, const void* data) {
                 bytesPerImage:bytesPerImage];
 }
 
+static NSUInteger metal_vertex_capacity(const MetalContext* metal) {
+    return metal->vertexBufferSize / sizeof(TextVertex);
+}
+
+#define METAL_RETURN_IF_FULL(metal, message) \
+    if ((metal)->textVertexCount + 6 > metal_vertex_capacity(metal)) { \
+        printf(message, (unsigned long)(metal)->textVertexCount, (unsigned long)metal_vertex_capacity(metal)); \
+        return; \
+    }
+
+static void metal_use_texture(MetalContext* metal, id<MTLTexture> texture) {
+    if (metal->currentTexture && metal->currentTexture != texture) {
+        metal_flush_batch(metal);
+    }
+    metal->currentTexture = texture;
+}
+
+static float metal_ndc_x(float x) {
+    return (x / (float)g_ctx->width) * 2.0f - 1.0f;
+}
+
+static float metal_ndc_y(float y) {
+    return 1.0f - (y / (float)g_ctx->height) * 2.0f;
+}
+
+static void metal_emit_quad(MetalContext* metal, const QuadCorner corners[4],
+                            const float color[4], float layerIndex) {
+    static const int triangleCorners[6] = { 0, 1, 2, 0, 2, 3 };
+
+    TextVertex* vertices = (TextVertex*)[metal->currentVertexBuffer contents] + metal->textVertexCount;
+    for (int i = 0; i < 6; i++) {
+        const QuadCorner* corner = &corners[triangleCorners[i]];
+        vertices[i].position[0] = corner->x;
+        vertices[i].position[1] = corner->y;
+        vertices[i].texCoord[0] = corner->s;
+        vertices[i].texCoord[1] = corner->t;
+        memcpy(vertices[i].color, color, sizeof(vertices[i].color));
+        vertices[i].layerIndex = layerIndex;
+    }
+    metal->textVertexCount += 6;
+}
+
 static void metal_draw_glyph(void* texture, int x, int y, int width, int height,
                              float u0, float v0, float u1, float v1,
                              float r, float g, float b, float a) {
@@ -757,115 +782,23 @@ static void metal_draw_glyph(void* texture, int x, int y, int width, int height,
     MetalContext* metal = (MetalContext*)g_ctx->renderer->backend_data;
     if (!metal || !metal->renderEncoder) return;
 
-    id<MTLTexture> atlasTexture = (__bridge id<MTLTexture>)texture;
+    METAL_RETURN_IF_FULL(metal, "ERROR: Glyph vertex buffer overflow (%lu / %lu)\n")
 
-    // Flush batch if texture changed or buffer is full
-    bool needFlush = (metal->currentTexture && metal->currentTexture != atlasTexture);
-    bool bufferFull = (metal->textVertexCount + 6) * sizeof(TextVertex) > metal->textVertexBufferSize;
+    metal_use_texture(metal, (__bridge id<MTLTexture>)texture);
 
-    if (needFlush || bufferFull) {
-        if (metal->textVertexCount > 0 && metal->currentTexture) {
-            [metal->renderEncoder setRenderPipelineState:metal->pipelineState];
-            [metal->renderEncoder setVertexBuffer:metal->textVertexBuffer offset:0 atIndex:0];
-            [metal->renderEncoder setFragmentTexture:metal->currentTexture atIndex:0];
-            [metal->renderEncoder setFragmentSamplerState:metal->samplerState atIndex:0];
-            [metal->renderEncoder drawPrimitives:MTLPrimitiveTypeTriangle
-                                      vertexStart:0
-                                      vertexCount:metal->textVertexCount];
-        }
-        metal->textVertexCount = 0;
-        metal->currentTexture = atlasTexture;
-    }
+    float x0 = metal_ndc_x((float)x);
+    float y0 = metal_ndc_y((float)y);
+    float x1 = metal_ndc_x((float)(x + width));
+    float y1 = metal_ndc_y((float)(y + height));
 
-    if (!metal->currentTexture) {
-        metal->currentTexture = atlasTexture;
-    }
-
-    // Convert screen coordinates to NDC (normalized device coordinates)
-    // Screen space: (0,0) = top-left, (width, height) = bottom-right
-    // NDC: (-1, 1) = top-left, (1, -1) = bottom-right
-    float screen_w = (float)g_ctx->width;
-    float screen_h = (float)g_ctx->height;
-
-    float x0_ndc = (x / screen_w) * 2.0f - 1.0f;
-    float y0_ndc = 1.0f - (y / screen_h) * 2.0f;
-    float x1_ndc = ((x + width) / screen_w) * 2.0f - 1.0f;
-    float y1_ndc = 1.0f - ((y + height) / screen_h) * 2.0f;
-
-    // Get vertex buffer pointer
-    TextVertex* vertices = (TextVertex*)[metal->textVertexBuffer contents];
-    NSUInteger idx = metal->textVertexCount;
-
-    // Create two triangles for the quad
-    // Triangle 1: top-left, bottom-left, bottom-right
-    vertices[idx + 0].position[0] = x0_ndc;
-    vertices[idx + 0].position[1] = y0_ndc;
-    vertices[idx + 0].texCoord[0] = u0;
-    vertices[idx + 0].texCoord[1] = v0;
-    vertices[idx + 0].color[0] = r;
-    vertices[idx + 0].color[1] = g;
-    vertices[idx + 0].color[2] = b;
-    vertices[idx + 0].color[3] = a;
-    vertices[idx + 0].layerIndex = 0.0f;  // Glyph atlas is not an array
-
-    vertices[idx + 1].position[0] = x0_ndc;
-    vertices[idx + 1].position[1] = y1_ndc;
-    vertices[idx + 1].texCoord[0] = u0;
-    vertices[idx + 1].texCoord[1] = v1;
-    vertices[idx + 1].color[0] = r;
-    vertices[idx + 1].color[1] = g;
-    vertices[idx + 1].color[2] = b;
-    vertices[idx + 1].color[3] = a;
-    vertices[idx + 1].layerIndex = 0.0f;
-
-    vertices[idx + 2].position[0] = x1_ndc;
-    vertices[idx + 2].position[1] = y1_ndc;
-    vertices[idx + 2].texCoord[0] = u1;
-    vertices[idx + 2].texCoord[1] = v1;
-    vertices[idx + 2].color[0] = r;
-    vertices[idx + 2].color[1] = g;
-    vertices[idx + 2].color[2] = b;
-    vertices[idx + 2].color[3] = a;
-    vertices[idx + 2].layerIndex = 0.0f;
-
-    // Triangle 2: top-left, bottom-right, top-right
-    vertices[idx + 3].position[0] = x0_ndc;
-    vertices[idx + 3].position[1] = y0_ndc;
-    vertices[idx + 3].texCoord[0] = u0;
-    vertices[idx + 3].texCoord[1] = v0;
-    vertices[idx + 3].color[0] = r;
-    vertices[idx + 3].color[1] = g;
-    vertices[idx + 3].color[2] = b;
-    vertices[idx + 3].color[3] = a;
-    vertices[idx + 3].layerIndex = 0.0f;
-
-    vertices[idx + 4].position[0] = x1_ndc;
-    vertices[idx + 4].position[1] = y1_ndc;
-    vertices[idx + 4].texCoord[0] = u1;
-    vertices[idx + 4].texCoord[1] = v1;
-    vertices[idx + 4].color[0] = r;
-    vertices[idx + 4].color[1] = g;
-    vertices[idx + 4].color[2] = b;
-    vertices[idx + 4].color[3] = a;
-    vertices[idx + 4].layerIndex = 0.0f;
-
-    vertices[idx + 5].position[0] = x1_ndc;
-    vertices[idx + 5].position[1] = y0_ndc;
-    vertices[idx + 5].texCoord[0] = u1;
-    vertices[idx + 5].texCoord[1] = v0;
-    vertices[idx + 5].color[0] = r;
-    vertices[idx + 5].color[1] = g;
-    vertices[idx + 5].color[2] = b;
-    vertices[idx + 5].color[3] = a;
-    vertices[idx + 5].layerIndex = 0.0f;
-
-    // CRITICAL: Notify Metal that buffer contents were modified
-    // Only notify about the range that was actually modified (the 6 vertices we just added)
-    NSUInteger modifiedOffset = idx * sizeof(TextVertex);
-    NSUInteger modifiedSize = 6 * sizeof(TextVertex);
-    [metal->textVertexBuffer didModifyRange:NSMakeRange(modifiedOffset, modifiedSize)];
-
-    metal->textVertexCount += 6;
+    const QuadCorner corners[4] = {
+        { x0, y0, u0, v0 },
+        { x0, y1, u0, v1 },
+        { x1, y1, u1, v1 },
+        { x1, y0, u1, v0 },
+    };
+    const float color[4] = { r, g, b, a };
+    metal_emit_quad(metal, corners, color, 0.0f);
 }
 
 static void metal_draw_image(struct ImageHandle_s* handle, float left, float top,
@@ -883,63 +816,26 @@ static void metal_draw_image(struct ImageHandle_s* handle, float left, float top
         return;
     }
 
-    // Debug output
-    // Get texture if handle is provided, otherwise use dummy white texture
     id<MTLTexture> texture = metal->dummyWhiteTexture;
-    bool usingDummyTexture = true;
     if (handle && handle->texture) {
         texture = (__bridge id<MTLTexture>)handle->texture;
-        usingDummyTexture = false;
     }
 
-    // Debug output moved after texture coordinate fix
+    METAL_RETURN_IF_FULL(metal, "ERROR: Image vertex buffer overflow (%lu / %lu)\n")
 
-    // Flush existing batch if texture changed or buffer is full
-    bool needFlush = (metal->currentTexture && metal->currentTexture != texture);
-    bool bufferFull = (metal->textVertexCount + 6) * sizeof(TextVertex) > metal->textVertexBufferSize;
+    metal_use_texture(metal, texture);
 
-    if (needFlush || bufferFull) {
-        if (metal->textVertexCount > 0 && metal->currentTexture) {
-            [metal->renderEncoder setRenderPipelineState:metal->pipelineState];
-            [metal->renderEncoder setVertexBuffer:metal->textVertexBuffer offset:0 atIndex:0];
-            [metal->renderEncoder setFragmentTexture:metal->currentTexture atIndex:0];
-            [metal->renderEncoder setFragmentSamplerState:metal->samplerState atIndex:0];
-            [metal->renderEncoder drawPrimitives:MTLPrimitiveTypeTriangle
-                                      vertexStart:0
-                                      vertexCount:metal->textVertexCount];
-        }
-        metal->textVertexCount = 0;
-        metal->currentTexture = texture;  // Always update after flush
-    }
-
-    // Fallback for first draw call in frame
-    if (!metal->currentTexture) {
-        metal->currentTexture = texture;
-    }
-
-    // Get draw color
-    float r = metal->drawColor[0];
-    float g = metal->drawColor[1];
-    float b = metal->drawColor[2];
-    float a = metal->drawColor[3];
-
-    // FIX: BC7 textures don't tile well, so if tiling is detected (tc > 1.0),
-    // scale down the size instead of repeating the texture
     float useTexCoordLeft = 0.0f;
     float useTexCoordTop = 0.0f;
     float useTexCoordRight = 1.0f;
     float useTexCoordBottom = 1.0f;
 
-    // Calculate actual width/height to draw
     float drawWidth = width;
     float drawHeight = height;
 
-    // Detect tiling: if texture coordinates > 1.5, it's meant to tile
     float tcWidth = tcRight - tcLeft;
     float tcHeight = tcBottom - tcTop;
     if (tcWidth > 1.5f || tcHeight > 1.5f) {
-        // Scale down size to match texture coordinate ratio
-        // Example: if tc is 32x32 and size is 2048x2048, draw at 64x64 instead
         if (tcWidth > 1.5f) {
             drawWidth = width / tcWidth;
         }
@@ -947,58 +843,18 @@ static void metal_draw_image(struct ImageHandle_s* handle, float left, float top
             drawHeight = height / tcHeight;
         }
     } else {
-        // Normal texture (tc <= 1.5), use as-is
         useTexCoordLeft = tcLeft;
         useTexCoordTop = tcTop;
         useTexCoordRight = tcRight;
         useTexCoordBottom = tcBottom;
     }
 
-    // Convert screen coordinates to NDC using adjusted size
-    float screen_w = (float)g_ctx->width;  // framebuffer width
-    float screen_h = (float)g_ctx->height; // framebuffer height
-
-    float x0_ndc = (left / screen_w) * 2.0f - 1.0f;
-    float y0_ndc = 1.0f - (top / screen_h) * 2.0f;
-    float x1_ndc = ((left + drawWidth) / screen_w) * 2.0f - 1.0f;
-    float y1_ndc = 1.0f - ((top + drawHeight) / screen_h) * 2.0f;
-
-    static int drawImageCount = 0;
-    static int frameNum = 0;
-    static int lastLoggedFrame = -1;
-
-    // Log first 5 draws in detail, then log once per second
-    bool shouldLog = (drawImageCount < 5) || (frameNum != lastLoggedFrame && frameNum % 60 == 0);
-
-    if (shouldLog) {
-        printf("DEBUG: [Frame %d] metal_draw_image #%d - handle=%p, pos=(%.1f,%.1f), size_in=(%.1f,%.1f), size_draw=(%.1f,%.1f), tc_in=(%.3f,%.3f,%.3f,%.3f), tc_use=(%.3f,%.3f,%.3f,%.3f), color=(%.2f,%.2f,%.2f,%.2f), tex=%s\n",
-               frameNum, drawImageCount, handle, left, top,
-               width, height, drawWidth, drawHeight,
-               tcLeft, tcTop, tcRight, tcBottom,
-               useTexCoordLeft, useTexCoordTop, useTexCoordRight, useTexCoordBottom,
-               metal->drawColor[0], metal->drawColor[1], metal->drawColor[2], metal->drawColor[3],
-               usingDummyTexture ? "DUMMY" : "IMAGE");
-        lastLoggedFrame = frameNum;
-    }
-
-    drawImageCount++;
-    if (drawImageCount % 100 == 0) frameNum++;
-
-    // Get vertex buffer pointer
-    TextVertex* vertices = (TextVertex*)[metal->textVertexBuffer contents];
-    NSUInteger idx = metal->textVertexCount;
-
-    // Determine layer index
-    // Heuristic: If tcLeft looks like an integer layer index (0-based) and other coords are 0,
-    // treat it as layer index. Otherwise, use normal UV coordinates with layer 0.
     float layerIdx = 0.0f;
     if (handle && handle->isArray && handle->arraySize > 1) {
-        // Check if this is layer index style (tcLeft = layer, others = 0)
         float tcLeft_floor = floorf(tcLeft);
         bool looksLikeLayerIndex = (fabsf(tcLeft - tcLeft_floor) < 0.01f) &&
                                    (tcTop == 0.0f && tcRight == 0.0f && tcBottom == 0.0f);
         if (looksLikeLayerIndex && tcLeft >= 0.0f && tcLeft < (float)handle->arraySize) {
-            // Explicit floor and clamp to prevent precision issues
             layerIdx = floorf(tcLeft);
             if (layerIdx >= (float)handle->arraySize) {
                 printf("WARNING: Layer index %d exceeds arraySize %d, clamping to %d\n",
@@ -1006,86 +862,25 @@ static void metal_draw_image(struct ImageHandle_s* handle, float left, float top
                 layerIdx = (float)(handle->arraySize - 1);
             }
 
-            // Use full texture UV coordinates when layer index is specified
             useTexCoordLeft = 0.0f;
             useTexCoordTop = 0.0f;
             useTexCoordRight = 1.0f;
             useTexCoordBottom = 1.0f;
-            printf("Metal: Drawing array texture layer %d/%d\n", (int)layerIdx, handle->arraySize);
         }
     }
 
-    // Create two triangles for the quad
-    // Triangle 1: top-left, bottom-left, bottom-right
-    vertices[idx + 0].position[0] = x0_ndc;
-    vertices[idx + 0].position[1] = y0_ndc;
-    vertices[idx + 0].texCoord[0] = useTexCoordLeft;
-    vertices[idx + 0].texCoord[1] = useTexCoordTop;
-    vertices[idx + 0].color[0] = r;
-    vertices[idx + 0].color[1] = g;
-    vertices[idx + 0].color[2] = b;
-    vertices[idx + 0].color[3] = a;
-    vertices[idx + 0].layerIndex = layerIdx;
+    float x0 = metal_ndc_x(left);
+    float y0 = metal_ndc_y(top);
+    float x1 = metal_ndc_x(left + drawWidth);
+    float y1 = metal_ndc_y(top + drawHeight);
 
-    vertices[idx + 1].position[0] = x0_ndc;
-    vertices[idx + 1].position[1] = y1_ndc;
-    vertices[idx + 1].texCoord[0] = useTexCoordLeft;
-    vertices[idx + 1].texCoord[1] = useTexCoordBottom;
-    vertices[idx + 1].color[0] = r;
-    vertices[idx + 1].color[1] = g;
-    vertices[idx + 1].color[2] = b;
-    vertices[idx + 1].color[3] = a;
-    vertices[idx + 1].layerIndex = layerIdx;
-
-    vertices[idx + 2].position[0] = x1_ndc;
-    vertices[idx + 2].position[1] = y1_ndc;
-    vertices[idx + 2].texCoord[0] = useTexCoordRight;
-    vertices[idx + 2].texCoord[1] = useTexCoordBottom;
-    vertices[idx + 2].color[0] = r;
-    vertices[idx + 2].color[1] = g;
-    vertices[idx + 2].color[2] = b;
-    vertices[idx + 2].color[3] = a;
-    vertices[idx + 2].layerIndex = layerIdx;
-
-    // Triangle 2: top-left, bottom-right, top-right
-    vertices[idx + 3].position[0] = x0_ndc;
-    vertices[idx + 3].position[1] = y0_ndc;
-    vertices[idx + 3].texCoord[0] = useTexCoordLeft;
-    vertices[idx + 3].texCoord[1] = useTexCoordTop;
-    vertices[idx + 3].color[0] = r;
-    vertices[idx + 3].color[1] = g;
-    vertices[idx + 3].color[2] = b;
-    vertices[idx + 3].color[3] = a;
-    vertices[idx + 3].layerIndex = layerIdx;
-
-    vertices[idx + 4].position[0] = x1_ndc;
-    vertices[idx + 4].position[1] = y1_ndc;
-    vertices[idx + 4].texCoord[0] = useTexCoordRight;
-    vertices[idx + 4].texCoord[1] = useTexCoordBottom;
-    vertices[idx + 4].color[0] = r;
-    vertices[idx + 4].color[1] = g;
-    vertices[idx + 4].color[2] = b;
-    vertices[idx + 4].color[3] = a;
-    vertices[idx + 4].layerIndex = layerIdx;
-
-    vertices[idx + 5].position[0] = x1_ndc;
-    vertices[idx + 5].position[1] = y0_ndc;
-    vertices[idx + 5].texCoord[0] = useTexCoordRight;
-    vertices[idx + 5].texCoord[1] = useTexCoordTop;
-    vertices[idx + 5].color[0] = r;
-    vertices[idx + 5].color[1] = g;
-    vertices[idx + 5].color[2] = b;
-    vertices[idx + 5].color[3] = a;
-    vertices[idx + 5].layerIndex = layerIdx;
-
-    // CRITICAL: Notify Metal that buffer contents were modified
-    // This is required for MTLResourceStorageModeShared buffers
-    // Only notify about the range that was actually modified (the 6 vertices we just added)
-    NSUInteger modifiedOffset = idx * sizeof(TextVertex);
-    NSUInteger modifiedSize = 6 * sizeof(TextVertex);
-    [metal->textVertexBuffer didModifyRange:NSMakeRange(modifiedOffset, modifiedSize)];
-
-    metal->textVertexCount += 6;
+    const QuadCorner corners[4] = {
+        { x0, y0, useTexCoordLeft, useTexCoordTop },
+        { x0, y1, useTexCoordLeft, useTexCoordBottom },
+        { x1, y1, useTexCoordRight, useTexCoordBottom },
+        { x1, y0, useTexCoordRight, useTexCoordTop },
+    };
+    metal_emit_quad(metal, corners, metal->drawColor, layerIdx);
 }
 
 static void metal_draw_quad(struct ImageHandle_s* handle,
@@ -1098,132 +893,22 @@ static void metal_draw_quad(struct ImageHandle_s* handle,
     MetalContext* metal = (MetalContext*)g_ctx->renderer->backend_data;
     if (!metal || !metal->renderEncoder) return;
 
-    // Get texture if handle is provided, otherwise use dummy white texture
     id<MTLTexture> texture = metal->dummyWhiteTexture;
     if (handle && handle->texture) {
         texture = (__bridge id<MTLTexture>)handle->texture;
     }
 
-    // Flush existing batch if texture changed or buffer is full
-    bool needFlush = (metal->currentTexture && metal->currentTexture != texture);
-    bool bufferFull = (metal->textVertexCount + 6) * sizeof(TextVertex) > metal->textVertexBufferSize;
+    METAL_RETURN_IF_FULL(metal, "ERROR: Quad vertex buffer overflow (%lu / %lu)\n")
 
-    if (needFlush || bufferFull) {
-        if (metal->textVertexCount > 0 && metal->currentTexture) {
-            [metal->renderEncoder setRenderPipelineState:metal->pipelineState];
-            [metal->renderEncoder setVertexBuffer:metal->textVertexBuffer offset:0 atIndex:0];
-            [metal->renderEncoder setFragmentTexture:metal->currentTexture atIndex:0];
-            [metal->renderEncoder setFragmentSamplerState:metal->samplerState atIndex:0];
-            [metal->renderEncoder drawPrimitives:MTLPrimitiveTypeTriangle
-                                      vertexStart:0
-                                      vertexCount:metal->textVertexCount];
-        }
-        metal->textVertexCount = 0;
-        metal->currentTexture = texture;  // Always update after flush
-    }
+    metal_use_texture(metal, texture);
 
-    // Fallback for first draw call in frame
-    if (!metal->currentTexture) {
-        metal->currentTexture = texture;
-    }
-
-    // Convert screen coordinates to NDC
-    // Note: coordinates are already in framebuffer pixels
-    float screen_w = (float)g_ctx->width;  // framebuffer width
-    float screen_h = (float)g_ctx->height; // framebuffer height
-
-    float x1_ndc = (x1 / screen_w) * 2.0f - 1.0f;
-    float y1_ndc = 1.0f - (y1 / screen_h) * 2.0f;
-    float x2_ndc = (x2 / screen_w) * 2.0f - 1.0f;
-    float y2_ndc = 1.0f - (y2 / screen_h) * 2.0f;
-    float x3_ndc = (x3 / screen_w) * 2.0f - 1.0f;
-    float y3_ndc = 1.0f - (y3 / screen_h) * 2.0f;
-    float x4_ndc = (x4 / screen_w) * 2.0f - 1.0f;
-    float y4_ndc = 1.0f - (y4 / screen_h) * 2.0f;
-
-    // Get draw color
-    float r = metal->drawColor[0];
-    float g = metal->drawColor[1];
-    float b = metal->drawColor[2];
-    float a = metal->drawColor[3];
-
-    // Get vertex buffer pointer
-    TextVertex* vertices = (TextVertex*)[metal->textVertexBuffer contents];
-    NSUInteger idx = metal->textVertexCount;
-
-    // Layer index (0 for non-arrays)
-    float layerIdx = 0.0f;
-
-    // Create two triangles for the quad
-    // Triangle 1: v1, v2, v3
-    vertices[idx + 0].position[0] = x1_ndc;
-    vertices[idx + 0].position[1] = y1_ndc;
-    vertices[idx + 0].texCoord[0] = s1;
-    vertices[idx + 0].texCoord[1] = t1;
-    vertices[idx + 0].color[0] = r;
-    vertices[idx + 0].color[1] = g;
-    vertices[idx + 0].color[2] = b;
-    vertices[idx + 0].color[3] = a;
-    vertices[idx + 0].layerIndex = layerIdx;
-
-    vertices[idx + 1].position[0] = x2_ndc;
-    vertices[idx + 1].position[1] = y2_ndc;
-    vertices[idx + 1].texCoord[0] = s2;
-    vertices[idx + 1].texCoord[1] = t2;
-    vertices[idx + 1].color[0] = r;
-    vertices[idx + 1].color[1] = g;
-    vertices[idx + 1].color[2] = b;
-    vertices[idx + 1].color[3] = a;
-    vertices[idx + 1].layerIndex = layerIdx;
-
-    vertices[idx + 2].position[0] = x3_ndc;
-    vertices[idx + 2].position[1] = y3_ndc;
-    vertices[idx + 2].texCoord[0] = s3;
-    vertices[idx + 2].texCoord[1] = t3;
-    vertices[idx + 2].color[0] = r;
-    vertices[idx + 2].color[1] = g;
-    vertices[idx + 2].color[2] = b;
-    vertices[idx + 2].color[3] = a;
-    vertices[idx + 2].layerIndex = layerIdx;
-
-    // Triangle 2: v1, v3, v4
-    vertices[idx + 3].position[0] = x1_ndc;
-    vertices[idx + 3].position[1] = y1_ndc;
-    vertices[idx + 3].texCoord[0] = s1;
-    vertices[idx + 3].texCoord[1] = t1;
-    vertices[idx + 3].color[0] = r;
-    vertices[idx + 3].color[1] = g;
-    vertices[idx + 3].color[2] = b;
-    vertices[idx + 3].color[3] = a;
-    vertices[idx + 3].layerIndex = layerIdx;
-
-    vertices[idx + 4].position[0] = x3_ndc;
-    vertices[idx + 4].position[1] = y3_ndc;
-    vertices[idx + 4].texCoord[0] = s3;
-    vertices[idx + 4].texCoord[1] = t3;
-    vertices[idx + 4].color[0] = r;
-    vertices[idx + 4].color[1] = g;
-    vertices[idx + 4].color[2] = b;
-    vertices[idx + 4].color[3] = a;
-    vertices[idx + 4].layerIndex = layerIdx;
-
-    vertices[idx + 5].position[0] = x4_ndc;
-    vertices[idx + 5].position[1] = y4_ndc;
-    vertices[idx + 5].texCoord[0] = s4;
-    vertices[idx + 5].texCoord[1] = t4;
-    vertices[idx + 5].color[0] = r;
-    vertices[idx + 5].color[1] = g;
-    vertices[idx + 5].color[2] = b;
-    vertices[idx + 5].color[3] = a;
-    vertices[idx + 5].layerIndex = layerIdx;
-
-    // CRITICAL: Notify Metal that buffer contents were modified
-    // Only notify about the range that was actually modified (the 6 vertices we just added)
-    NSUInteger modifiedOffset = idx * sizeof(TextVertex);
-    NSUInteger modifiedSize = 6 * sizeof(TextVertex);
-    [metal->textVertexBuffer didModifyRange:NSMakeRange(modifiedOffset, modifiedSize)];
-
-    metal->textVertexCount += 6;
+    const QuadCorner corners[4] = {
+        { metal_ndc_x(x1), metal_ndc_y(y1), s1, t1 },
+        { metal_ndc_x(x2), metal_ndc_y(y2), s2, t2 },
+        { metal_ndc_x(x3), metal_ndc_y(y3), s3, t3 },
+        { metal_ndc_x(x4), metal_ndc_y(y4), s4, t4 },
+    };
+    metal_emit_quad(metal, corners, metal->drawColor, 0.0f);
 }
 
 /* ===== Renderer Creation ===== */
