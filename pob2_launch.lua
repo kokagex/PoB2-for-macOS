@@ -126,6 +126,10 @@ ffi.cdef[[
 
 ]]
 
+-- poolfix is already loaded; on Apple Silicon the /bin/sh behind io.popen is arm64e and aborts when it inherits it
+ffi.cdef[[ int unsetenv(const char *name); ]]
+ffi.C.unsetenv("DYLD_INSERT_LIBRARIES")
+
 -- Load SimpleGraphic library
 local lib_path = "runtime/SimpleGraphic.dylib"
 local sg = ffi.load(lib_path)
