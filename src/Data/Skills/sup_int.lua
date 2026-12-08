@@ -39,7 +39,7 @@ skills["SupportAbidingHexPlayer"] = {
 }
 skills["SupportExplosiveGrowthPlayerTwo"] = {
 	name = "Accelerated Growth II",
-	description = "Supports Plant Skills, causing them to Trigger an explosion after they have been Overgrown, Blinding enemies Hit.",
+	description = "Supports Plant Skills, causing them to Trigger a bundle of explosive blooming flowers after a delay when they Overgrow.",
 	color = 3,
 	support = true,
 	requireSkillTypes = { SkillType.Plant, },

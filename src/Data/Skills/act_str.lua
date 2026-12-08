@@ -276,7 +276,7 @@ skills["AncestralCryProjectilePlayer"] = {
 	name = "Volcanic Eruption",
 	hidden = true,
 	icon = "Art/2DArt/SkillIcons/VolcanicEruptionSkillIcon.dds",
-	description = "Fire molten Projectiles from the struck enemy, which will land nearby dealing Attack damage in an area.",
+	description = "Fire molten Projectiles from the struck target, which will land nearby dealing Attack damage in an area.",
 	skillTypes = { [SkillType.Projectile] = true, [SkillType.Area] = true, [SkillType.Triggerable] = true, [SkillType.Triggered] = true, [SkillType.InbuiltTrigger] = true, [SkillType.GroundTargetedProjectile] = true, [SkillType.CannotChain] = true, [SkillType.Fire] = true, [SkillType.Attack] = true, [SkillType.Projectile] = true, [SkillType.NoAttackOrCastTime] = true, [SkillType.Cooldown] = true, [SkillType.AttackInPlace] = true, },
 	castTime = 1,
 	qualityStats = {

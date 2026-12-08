@@ -463,7 +463,7 @@ skills["SupportAtzirisImpatiencePlayer"] = {
 }
 skills["SupportBlindPlayer"] = {
 	name = "Blind I",
-	description = "Supports any skill that Hits enemies, causing them to Blind on Hit.",
+	description = "Supports any skill that Hits enemies, causing it to Blind on Hit against enemies on full life.",
 	color = 2,
 	support = true,
 	requireSkillTypes = { SkillType.Damage, SkillType.Attack, SkillType.CrossbowAmmoSkill, },
