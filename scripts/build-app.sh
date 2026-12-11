@@ -104,6 +104,7 @@ if [[ "$mode" == "--release" ]]; then
     -exec codesign --force --sign - {} \;
   codesign --force --deep --sign - "$APP"
   echo "==> Packing release zip..."
+  rm -f "$DIST/PathOfBuilding-macOS-${VERSION}.zip"
   ( cd "$DIST" && zip -ryq "PathOfBuilding-macOS-${VERSION}.zip" "PathOfBuilding.app" )
   echo "==> Built: $DIST/PathOfBuilding-macOS-${VERSION}.zip"
 else
