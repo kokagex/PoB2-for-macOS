@@ -146,6 +146,8 @@ return {
 	},
 	tree = {
 		comparedBuild = "Compared build: ",
+		chooseVariant = "Choose %{name}",
+		allocateVariant = "Allocate",
 		tooltip = {
 			-- Tip messages
 			tipRightClickSocket = "Tip: Right click this socket to go to the items page and choose the jewel for this socket.",
@@ -244,6 +246,8 @@ return {
 			weaponSet = "Set %{set}:",
 			weaponSetName = "Set %{set}",
 			weaponSetBoth = "Both",
+			weaponSetAll = "All",
+			weaponSetsName = "Sets %{set}",
 			socketedIn = "Socketed in:",
 			enabled = "Enabled:",
 			includeFullDPS = "Include in Full DPS:",
@@ -338,7 +342,7 @@ return {
 			enableGem = "Enabling this gem will give you:",
 			disablingGroup = "^7Disabling this group will give you:",
 			enablingGroup = "^7Enabling this group will give you:",
-			weaponSetForcedBoth = "This skill reserves Spirit in all weapon sets and must be enabled in both sets.",
+			weaponSetForcedBoth = "This skill reserves Spirit in all weapon sets and must be enabled in all sets.",
 			weaponSetLockedDefaultAttack = "Default attack skills can only be used in the weapon set that grants them.",
 			weaponSetLockedItem = "Skills granted by items in weapon slots can only be used in that item's weapon set.",
 			weaponSetInvalid = "This skill cannot be used with the weapons equipped in Set %{set}.",
@@ -422,6 +426,8 @@ return {
 			["Weapon 2"] = "Weapon 2",
 			["Weapon 1 Swap"] = "Weapon 1 Swap",
 			["Weapon 2 Swap"] = "Weapon 2 Swap",
+			["Weapon 1 Set 3"] = "Weapon 1 Set 3",
+			["Weapon 2 Set 3"] = "Weapon 2 Set 3",
 			["Helmet"] = "Helmet",
 			["Body Armour"] = "Body Armour",
 			["Gloves"] = "Gloves",
@@ -773,6 +779,8 @@ return {
 	},
 	config = {
 		ui = {
+			alreadyActiveFrom = "Already active from: %{sources}",
+			customModifiers = "Custom modifiers",
 			configSet = "Config set:",
 			manage = "Manage...",
 			search = "Search",

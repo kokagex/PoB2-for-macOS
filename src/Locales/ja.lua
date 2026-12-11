@@ -182,6 +182,8 @@ return {
 	},
 	config = {
 		ui = {
+			alreadyActiveFrom = "すでに有効: %{sources}",
+			customModifiers = "カスタム修飾子",
 			configSet = "設定セット:",
 			manage = "管理...",
 			search = "検索",
@@ -735,6 +737,8 @@ return {
 	},
 	tree = {
 		comparedBuild = "比較ビルド: ",
+		chooseVariant = "%{name}を選択",
+		allocateVariant = "割り当て",
 		tooltip = {
 			-- Tip メッセージ
 			tipRightClickSocket = "ヒント: このソケットを右クリックしてアイテムページでジュエルを選択できます。",
@@ -797,6 +801,8 @@ return {
 			weaponSet = "セット%{set}:",
 			weaponSetName = "セット%{set}",
 			weaponSetBoth = "両方",
+			weaponSetAll = "すべて",
+			weaponSetsName = "セット%{set}",
 			socketedIn = "ソケット先:",
 			enabled = "有効:",
 			includeFullDPS = "フルDPSに含む:",
@@ -891,7 +897,7 @@ return {
 			enableGem = "このジェムを有効にすると:",
 			disablingGroup = "^7このグループを無効にすると:",
 			enablingGroup = "^7このグループを有効にすると:",
-			weaponSetForcedBoth = "このスキルは全武器セットでスピリットを予約するため、両方のセットで有効にする必要があります。",
+			weaponSetForcedBoth = "このスキルは全武器セットでスピリットを予約するため、すべてのセットで有効にする必要があります。",
 			weaponSetLockedDefaultAttack = "デフォルト攻撃スキルは、それを付与する武器セットでのみ使用できます。",
 			weaponSetLockedItem = "武器スロットのアイテムが付与するスキルは、そのアイテムの武器セットでのみ使用できます。",
 			weaponSetInvalid = "このスキルはセット%{set}に装備した武器では使用できません。",
@@ -975,6 +981,8 @@ return {
 			["Weapon 2"] = "武器 2",
 			["Weapon 1 Swap"] = "武器 1 (入替)",
 			["Weapon 2 Swap"] = "武器 2 (入替)",
+			["Weapon 1 Set 3"] = "武器 1 (セット3)",
+			["Weapon 2 Set 3"] = "武器 2 (セット3)",
 			["Helmet"] = "ヘルメット",
 			["Body Armour"] = "ボディアーマー",
 			["Gloves"] = "グローブ",
