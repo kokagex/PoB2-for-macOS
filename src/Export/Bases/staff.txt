@@ -1,13 +1,12 @@
 -- Item data (c) Grinding Gear Games
-local itemBases = ...
+return function(itemBases)
 
 #type Staff
-#influenceBaseTag staff
-#socketLimit 6
-#baseMatch BaseType Metadata/Items/Weapons/TwoHandWeapons/Staves/AbstractStaff
+#socketLimit 4
+#baseMatch BaseType Metadata/Items/Staves/AbstractStaff
 
 #type Staff
 #subType Warstaff
-#influenceBaseTag warstaff
-#socketLimit 6
+#socketLimit 4
 #baseMatch BaseType Metadata/Items/Weapons/TwoHandWeapons/Staves/AbstractWarstaff
+end

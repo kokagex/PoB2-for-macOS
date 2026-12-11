@@ -1,12 +1,11 @@
 -- Item data (c) Grinding Gear Games
-local itemBases = ...
+return function(itemBases)
 
-#type One Handed Axe
-#influenceBaseTag axe
+#type One Hand Axe
 #socketLimit 3
 #baseMatch BaseType Metadata/Items/Weapons/OneHandWeapons/OneHandAxes/AbstractOneHandAxe
 
-#type Two Handed Axe
-#influenceBaseTag 2h_axe
-#socketLimit 6
+#type Two Hand Axe
+#socketLimit 4
 #baseMatch BaseType Metadata/Items/Weapons/TwoHandWeapons/TwoHandAxes/AbstractTwoHandAxe
+end

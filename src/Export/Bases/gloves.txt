@@ -1,37 +1,49 @@
 -- Item data (c) Grinding Gear Games
-local itemBases = ...
+return function(itemBases)
 
 #type Gloves
-#influenceBaseTag gloves
-#socketLimit 4
+#socketLimit 3
 
 #subType Armour
-#baseMatch Metadata/Items/Armours/Gloves/GlovesStr%d+
-#baseMatch Metadata/Items/Armours/Gloves/GlovesStrRitual%d+
-#base Metadata/Items/Armours/Gloves/GlovesAtlasStr
+#baseMatch Metadata/Items/Armours/Gloves/FourGlovesStr%d+
+#baseMatch Metadata/Items/Armours/Gloves/FourGlovesStrUnique
+#baseMatch Metadata/Items/Armours/Gloves/FourGlovesStrVerisiumUnique
 
 #subType Evasion
-#baseMatch Metadata/Items/Armours/Gloves/GlovesDex%d+
-#baseMatch Metadata/Items/Armours/Gloves/GlovesDexRitual%d+
-#base Metadata/Items/Armours/Gloves/GlovesAtlasDex
+#baseMatch Metadata/Items/Armours/Gloves/FourGlovesDex%d+
+#baseMatch Metadata/Items/Armours/Gloves/FourGlovesDexUnique
+#baseMatch Metadata/Items/Armours/Gloves/FourGlovesDexVerisiumUnique
 
 #subType Energy Shield
-#baseMatch Metadata/Items/Armours/Gloves/GlovesInt%d+
-#baseMatch Metadata/Items/Armours/Gloves/GlovesIntRitual%d+
-#base Metadata/Items/Armours/Gloves/GlovesAtlasInt
+#baseMatch Metadata/Items/Armours/Gloves/FourGlovesInt%d+
+#baseMatch Metadata/Items/Armours/Gloves/FourGlovesIntUnique
+#baseMatch Metadata/Items/Armours/Gloves/FourGlovesIntVerisiumUnique
 
 #subType Armour/Evasion
-#baseMatch Metadata/Items/Armours/Gloves/GlovesStrDex%d+
+#baseMatch Metadata/Items/Armours/Gloves/FourGlovesStrDex%d+
+#baseMatch Metadata/Items/Armours/Gloves/FourGlovesStrDexUnique
+#baseMatch Metadata/Items/Armours/Gloves/FourGlovesStrDexVerisiumUnique
 
 #subType Armour/Energy Shield
-#baseMatch Metadata/Items/Armours/Gloves/GlovesStrInt%d+
-#base Metadata/Items/Armours/Gloves/GlovesAtlasStrInt
+#baseMatch Metadata/Items/Armours/Gloves/FourGlovesStrInt%d+
+#baseMatch Metadata/Items/Armours/Gloves/FourGlovesStrIntUnique
+#baseMatch Metadata/Items/Armours/Gloves/FourGlovesStrIntVerisiumUnique
 
 #subType Evasion/Energy Shield
-#baseMatch Metadata/Items/Armours/Gloves/GlovesDexInt%d+
+#baseMatch Metadata/Items/Armours/Gloves/FourGlovesDexInt%d+
+#baseMatch Metadata/Items/Armours/Gloves/FourGlovesDexIntUnique
+#baseMatch Metadata/Items/Armours/Gloves/FourGlovesDexIntVerisiumUnique
 
-#subType Ward
-#baseMatch Metadata/Items/Armours/Gloves/GlovesExpedition%d+
+#subType Armour/Evasion/Energy Shield
+#baseMatch Metadata/Items/Armours/Gloves/FourGlovesStrDexInt%d+
+#baseMatch Metadata/Items/Armours/Gloves/FourGlovesStrDexIntUnique
+#baseMatch Metadata/Items/Armours/Gloves/FourGlovesStrDexIntVerisiumUnique
 
 #subType
-#base Metadata/Items/Armours/Gloves/GlovesDemigods1
+#baseMatch BaseType Metadata/Items/Armours/Gloves/GlovesDemigods1
+
+#subType
+#forceHide true
+#baseMatch Metadata/Items/Armours/Gloves/FourGlovesDexIntAscendancy
+#forceHide false
+end

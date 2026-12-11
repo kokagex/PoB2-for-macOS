@@ -1,0 +1,7 @@
+-- Item data (c) Grinding Gear Games
+return function(itemBases)
+
+#type Sceptre
+#socketLimit 3
+#baseMatch Metadata/Items/Weapons/OneHandWeapons/Sceptres/FourSceptre%d+
+end

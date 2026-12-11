@@ -1,43 +1,44 @@
 -- Item data (c) Grinding Gear Games
-local itemBases = ...
+return function(itemBases)
 
 #type Boots
-#influenceBaseTag boots
-#socketLimit 4
+#socketLimit 3
 
 #subType Armour
-#baseMatch Metadata/Items/Armours/Boots/BootsStr%d+
-#baseMatch Metadata/Items/Armours/Boots/BootsStrRitual%d+
+#baseMatch Metadata/Items/Armours/Boots/FourBootsStr%d+
+#baseMatch Metadata/Items/Armours/Boots/FourBootsStrUnique
+#baseMatch Metadata/Items/Armours/Boots/FourBootsStrVerisiumUnique
 
 #subType Evasion
-#baseMatch Metadata/Items/Armours/Boots/BootsDex%d+
-#baseMatch Metadata/Items/Armours/Boots/BootsDexRitual%d+
+#baseMatch Metadata/Items/Armours/Boots/FourBootsDex%d+
+#baseMatch Metadata/Items/Armours/Boots/FourBootsDexUnique
+#baseMatch Metadata/Items/Armours/Boots/FourBootsDexVerisiumUnique
 
 #subType Energy Shield
-#baseMatch Metadata/Items/Armours/Boots/BootsInt%d+
-#baseMatch Metadata/Items/Armours/Boots/BootsIntRitual%d+
+#baseMatch Metadata/Items/Armours/Boots/FourBootsInt%d+
+#baseMatch Metadata/Items/Armours/Boots/FourBootsIntUnique
+#baseMatch Metadata/Items/Armours/Boots/FourBootsIntVerisiumUnique
 
 #subType Armour/Evasion
-#baseMatch Metadata/Items/Armours/Boots/BootsStrDex%d+
-#forceShow true
-#base Metadata/Items/Armours/Boots/BootsAtlas2 Two-Toned Boots (Armour/Evasion)
-#forceShow false
+#baseMatch Metadata/Items/Armours/Boots/FourBootsStrDex%d+
+#baseMatch Metadata/Items/Armours/Boots/FourBootsStrDexUnique
+#baseMatch Metadata/Items/Armours/Boots/FourBootsStrDexVerisiumUnique
 
 #subType Armour/Energy Shield
-#baseMatch Metadata/Items/Armours/Boots/BootsStrInt%d+
-#forceShow true
-#base Metadata/Items/Armours/Boots/BootsAtlas3 Two-Toned Boots (Armour/Energy Shield)
-#forceShow false
+#baseMatch Metadata/Items/Armours/Boots/FourBootsStrInt%d+
+#baseMatch Metadata/Items/Armours/Boots/FourBootsStrIntUnique
+#baseMatch Metadata/Items/Armours/Boots/FourBootsStrIntVerisiumUnique
 
 #subType Evasion/Energy Shield
-#baseMatch Metadata/Items/Armours/Boots/BootsDexInt%d+
-#base Metadata/Items/Armours/Boots/BootsAtlas4
-#forceShow true
-#base Metadata/Items/Armours/Boots/BootsAtlas1 Two-Toned Boots (Evasion/Energy Shield)
-#forceShow false
+#baseMatch Metadata/Items/Armours/Boots/FourBootsDexInt%d+
+#baseMatch Metadata/Items/Armours/Boots/FourBootsDexIntUnique
+#baseMatch Metadata/Items/Armours/Boots/FourBootsDexIntVerisiumUnique
 
-#subType Ward
-#baseMatch Metadata/Items/Armours/Boots/BootsExpedition%d+
+#subType Armour/Evasion/Energy Shield
+#baseMatch Metadata/Items/Armours/Boots/FourBootsStrDexInt%d+
+#baseMatch Metadata/Items/Armours/Boots/FourBootsStrDexIntUnique
+#baseMatch Metadata/Items/Armours/Boots/FourBootsStrDexIntVerisiumUnique
 
 #subType
 #base Metadata/Items/Armours/Boots/BootsDemigods1
+end

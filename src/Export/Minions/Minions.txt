@@ -3,248 +3,122 @@
 -- Minion Data
 -- Monster data (c) Grinding Gear Games
 --
-local minions, mod = ...
-
-#monster Metadata/Monsters/RaisedZombies/RaisedZombieStandard RaisedZombie
+return function(mod, flag)
+	---@class MinionData
+	local minions = {}
+#monster Metadata/Monsters/Zombies/PlayerSummoned/PlayerSummonedZombie_ RaisedZombie
 #limit ActiveZombieLimit
 #emit
 
-#monster Metadata/Monsters/ChaosElemental/ChaosElementalSummoned SummonedChaosGolem
-#limit ActiveGolemLimit
-#emit
-
-#monster Metadata/Monsters/FireElemental/FireElementalSummoned SummonedFlameGolem
-#limit ActiveGolemLimit
-#emit
-
-#monster Metadata/Monsters/IceElemental/IceElementalSummoned SummonedIceGolem
-#limit ActiveGolemLimit
-#emit
-
-#monster Metadata/Monsters/LightningGolem/LightningGolemSummoned SummonedLightningGolem
-#limit ActiveGolemLimit
-#emit
-
-#monster Metadata/Monsters/RockGolem/RockGolemSummoned SummonedStoneGolem
-#limit ActiveGolemLimit
-#emit
-
-#monster Metadata/Monsters/SummonedSkull/SummonedSkull SummonedRagingSpirit
+#monster Metadata/Monsters/RagingSpirit/RagingSpiritPlayerSummoned SummonedRagingSpirit
 #limit ActiveRagingSpiritLimit
 #emit
 
-#monster Metadata/Monsters/SummonedSkull/SpectralSummonedSkull SummonedEssenceSpirit
-#mod mod("Condition:FullLife", "FLAG", true)
-#emit
-
-#monster Metadata/Monsters/SummonedWolf/SummonedWolf SummonedSpectralWolf
-#limit ActiveWolfLimit
-#emit
-
-#monster Metadata/Monsters/SummonedTiger/SummonedTiger SummonedSpectralTiger
-#limit ActiveTigerLimit
-#emit
-
-#monster Metadata/Monsters/RaisedSkeletons/RaisedSkeletonStandard RaisedSkeleton
+#monster Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonArcherPlayerSummoned RaisedSkeletonSniper
 #limit ActiveSkeletonLimit
 #emit
 
-#monster Metadata/Monsters/RaisedSkeletons/RaisedSkeletonSpellcaster1Army RaisedSkeletonCaster
-#limit ActiveSkeletonLimit
-#skill SkeletonMinionProjectileFire
-#skill SkeletonMinionProjectileLightning
-#emit
-
-#monster Metadata/Monsters/RaisedSkeletons/RaisedSkeletonMelee1Army RaisedSkeletonMeleeVaal
+#monster Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonBrutePlayerSummoned_ RaisedSkeletonBrute
 #limit ActiveSkeletonLimit
 #emit
 
-#monster Metadata/Monsters/RaisedSkeletons/RaisedSkeletonRanged1Army RaisedSkeletonArcherVaal
+#monster Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonStormMagePlayerSummoned_ RaisedSkeletonStormMage
 #limit ActiveSkeletonLimit
 #emit
 
-#monster Metadata/Monsters/RaisedSkeletons/RaisedSkeletonRanged1Quality RaisedSkeletonArcher
+#monster Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonFrostMagePlayerSummoned RaisedSkeletonFrostMage
 #limit ActiveSkeletonLimit
 #emit
 
-#monster Metadata/Monsters/Clone/MarauderClone Clone
+#monster Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonClericPlayerSummoned_ RaisedSkeletonCleric
+#limit ActiveSkeletonLimit
 #emit
 
-#monster Metadata/Monsters/Clone/MarauderCloneImmobile ArrowClone
+#monster Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonArsonistPlayerSummoned RaisedSkeletonArsonist
+#limit ActiveSkeletonLimit
 #emit
 
-#monster Metadata/Monsters/Clone/MarauderCloneImmobileRainOfArrows ArrowCloneRoA
+#monster Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonReaverPlayerSummoned RaisedSkeletonReaver
+#limit ActiveSkeletonLimit
+#mod mod("Condition:CanGainRage", "FLAG", true)
 #emit
 
-#monster Metadata/Monsters/Clone/MarauderCloneImmobileElementalShot ArrowCloneEle
+#monster Metadata/Monsters/Skeletons/PlayerSummoned/SkeletonWarriorPlayerSummoned RaisedSkeletonWarriors
+#limit ActiveSkeletonLimit
 #emit
 
-#monster Metadata/Monsters/SummonedSpider/SummonedSpider SpiderMinion
-#limit ActiveSpiderLimit
+#monster Metadata/Monsters/Hellhound/HellhoundPlayerSummoned SummonedHellhound
 #emit
 
-#monster Metadata/Monsters/AnimatedItem/AnimatedWeapon AnimatedWeapon
-#limit ActiveAnimatedWeaponLimit
+#monster Metadata/Monsters/LeagueAncestral/AncestralTurtleTotemSpirit AncestralSpiritTurtle
 #emit
 
-#monster Metadata/Monsters/AnimatedItem/AnimatedArmour AnimatedArmour
+#monster Metadata/Monsters/LeagueAncestral/AncestralJadeHulkTotemSpirit AncestralSpiritHulk
 #emit
 
-#monster Metadata/Monsters/IcyRagingSpirit/IcyRagingSpirit IcyRagingSpirit
+#monster Metadata/Monsters/LeagueAncestral/AncestralSpiritCasterTotemSpirit AncestralSpiritCaster
 #emit
 
-#monster Metadata/Monsters/AnimatedItem/UniqueAnimatedWeapon UniqueAnimatedWeapon
-#limit ActiveAnimatedWeaponLimit
-#mod mod("Life", "MORE", 698), -- MonsterUnique2
-#mod mod("Damage", "MORE", 70), -- MonsterUnique5
-#mod mod("Speed", "MORE", 33, ModFlag.Attack), -- MonsterUnique8
-#mod mod("Damage", "MORE", -33, ModFlag.Attack), -- MonsterUnique8
+#monster Metadata/Monsters/LeagueAncestral/AncestralKaruiHornTotemSpirit AncestralSpiritWarhorn
 #emit
 
-#monster Metadata/Monsters/SummonedPhantasm/SummonedPhantasm SummonedPhantasm
-#limit ActivePhantasmLimit
+#monster Metadata/Monsters/SkeletalConstruct/BoneConstructPlayerSummoned UnearthBoneConstruct
+#limit ActiveUnearthBoneConstructLimit
 #emit
 
-#monster Metadata/Monsters/SpiderPlated/HeraldOfAgonySpiderPlated HeraldOfAgonySpiderPlated
-#mod mod("Condition:FullLife", "FLAG", true)
+#monster Metadata/Monsters/RhoaPlayerSummoned/RhoaPlayerSummoned SummonedRhoa
 #emit
 
-#monster Metadata/Monsters/Axis/AxisEliteSoldierHeraldOfLight AxisEliteSoldierHeraldOfLight
-#limit ActiveSentinelOfPurityLimit
+#monster Metadata/Monsters/AnimatedItem/AnimatedWeaponPlayerSummoned ManifestWeapon
 #emit
 
-#monster Metadata/Monsters/AnimatedItem/HolyLivingRelic HolyLivingRelic
-#limit ActiveHolyRelicLimit
+#monster Metadata/Monsters/Daemon/RavenousSwarmPlayer/RavenousSwarmPlayerSummoned RavenousSwarm
 #emit
 
-#monster Metadata/Monsters/Axis/AxisEliteSoldierDominatingBlow AxisEliteSoldierDominatingBlow
-#limit ActiveSentinelOfDominanceLimit
-#emit
-
-#monster Metadata/Monsters/Axis/AxisEliteSoldierDominatingBlowVaal AxisEliteSoldierDominatingBlowVaal
-#limit ActiveSentinelOfDominanceLimit
-#mod mod("Damage", "MORE", 200)
-#mod mod("DamageTaken", "MORE", -70)
-#emit
-
-#monster Metadata/Monsters/TemplarJudge/AbsolutionTemplarJudge AbsolutionTemplarJudge
-#limit ActiveSentinelOfAbsolutionLimit
-#emit
-
-#monster Metadata/Monsters/TemplarJudge/AbsolutionTemplarJudgeVaal AbsolutionTemplarJudgeVaal
-#limit ActiveSentinelOfAbsolutionLimit
-#mod mod("Damage", "MORE", 200)
-#mod mod("DamageTaken", "MORE", -70)
-#emit
-
-#monster Metadata/Monsters/Rhoas/RhoaUniqueSummoned RhoaUniqueSummoned
-#limit ActiveBeastMinionLimit
-#emit
-
-#monster Metadata/Monsters/Snake/SnakeSpitUniqueSummoned SnakeSpitUniqueSummoned
-#limit ActiveBeastMinionLimit
-#emit
-
-#monster Metadata/Monsters/DropBear/DropBearUniqueSummoned DropBearUniqueSummoned
-#limit ActiveBeastMinionLimit
-#emit
-
-#monster Metadata/Monsters/BoneGolem/BoneGolem SummonedCarrionGolem
-#limit ActiveGolemLimit
-#emit
-
-#monster Metadata/Monsters/Skitterbot/SkitterbotCold SkitterbotCold
-#emit
-
-#monster Metadata/Monsters/Skitterbot/SkitterbotLightning SkitterbotLightning
-#emit
-
-#monster Metadata/Monsters/Skitterbot/SkitterbotFire SkitterbotFire
-#emit
-
-#monster Metadata/Monsters/SummonedReaper/SummonedReaper SummonedReaper
-#limit ActiveReaperLimit
-#emit
-
-#monster Metadata/Monsters/LeagueExpedition/Arbalest/SummonedArbalest SummonedArbalists
-#limit ActiveArbalistLimit
-#emit
-
-#monster Metadata/Monsters/Axis/AxisEliteSoldierRadiance GuardianSentinel
-#emit
-
--- This is a fake Minion to apply all 3 auras
-minions["GuardianRelicAll"] = {
-	name = "All Relics",
-	life = 4,
-	energyShield = 0.6,
-	fireResist = 40,
-	coldResist = 40,
-	lightningResist = 40,
-	chaosResist = 20,
-	damage = 1,
-	damageSpread = 0,
-	attackTime = 1,
-	attackRange = 6,
-	accuracy = 1,
-	skillList = {
-		"RelicTeleport",
-		"Anger",
-		"Hatred",
-		"Wrath",
-	},
-	modList = {
-		-- EmergeSpeedHigh [emerge_speed_+% = 0]
-	},
-}
-
-#monster Metadata/Monsters/AnimatedItem/ElementalLivingRelicFire GuardianRelicFire
-#emit
-
-#monster Metadata/Monsters/AnimatedItem/ElementalLivingRelicCold GuardianRelicCold
-#emit
-
-#monster Metadata/Monsters/AnimatedItem/ElementalLivingRelicLightning GuardianRelicLightning
-#emit
-
-#monster Metadata/Monsters/ElderTentacle/ElderTentacleMinionLargePlayer VoidSpawn
-#limit ActiveVoidSpawnLimit
-#emit
-
-#monster Metadata/Monsters/LeagueAncestral/AncestralAhuanaMinion AncestralAhuanaMinion
-#emit
-
-#monster Metadata/Monsters/LeagueAncestral/AncestralAkoyaMinion AncestralAkoyaMinion
-#emit
-
-#monster Metadata/Monsters/LeagueAncestral/AncestralIkiahoMinion AncestralIkiahoMinion
-#emit
-
-#monster Metadata/Monsters/LeagueAncestral/AncestralKahuturoaMinion_ AncestralKahuturoaMinion
-#emit
-
-#monster Metadata/Monsters/LeagueAncestral/AncestralKaomMinion_ AncestralKaomMinion
-#emit
-
-#monster Metadata/Monsters/LeagueAncestral/AncestralKiloavaMinion__ AncestralKiloavaMinion
-#emit
-
-#monster Metadata/Monsters/LeagueAncestral/AncestralMaataMinion AncestralMaataMinion
-#emit
-
-#monster Metadata/Monsters/LeagueAncestral/AncestralRakiataMinion AncestralRakiataMinion
-#emit
-
-#monster Metadata/Monsters/LeagueAncestral/AncestralTawhanukuMinion AncestralTawhanukuMinion
-#emit
-
-#monster Metadata/Monsters/LeagueAncestral/AncestralUtulaMinion_ AncestralUtulaMinion
-#emit
-
-#monster Metadata/Monsters/LivingLightning/LivingLightningSummoned LivingLightningMinion
+#monster Metadata/Monsters/Monsters/LivingLightningPlayerSummoned LivingLightning
 #limit ActiveLivingLightningLimit
 #emit
 
-#monster Metadata/Monsters/SummonedPhantasm/SummonedPhantasmPenanceMark PenanceMarkPhantasm
-#hostile true
+#monster Metadata/Monsters/Daemon/ArtilleryPlayer/SummonArtilleryDaemon TacticianMinion
 #emit
+
+#monster Metadata/Monsters/HyenaMonster/HyenaCompanionPlayerSummoned HyenaMinion
+#limit HyenaLimit
+#emit
+
+#monster Metadata/Monsters/Wolves/WolfCompanionPlayerSummoned WolfMinion
+#limit WolfLimit
+#emit
+
+#monster Metadata/Monsters/Monsters/CorpseBeetlePlayerSummoned BeetleMinion
+#limit BeetleLimit
+#emit
+
+#monster Metadata/Monsters/MarakethWaterDjinn/WaterDjinn WaterDjinn
+#emit
+
+#monster Metadata/Monsters/MarakethTimeDjinn/FireDjinn FireDjinn
+#emit
+
+#monster Metadata/Monsters/MarakethSamdDjinn/SandDjinn SandDjinn
+#emit
+
+#monster Metadata/Monsters/Daemon/TangmazuRavensDaemon/TangmazuRavensDaemon MistRaven
+#mod flag("CanReceiveRemnantBuffs")
+#emit
+
+#monster Metadata/Monsters/UniqueItemMonsters/AzmerianSwarmMinion/AzmerianSwarmMinion AzmerianSwarm
+#limit AzmerianSwarmLimit
+#emit
+
+#monster Metadata/Monsters/UniqueItemMonsters/AzmerianPackleader/PackleaderWolfMinion AzmerianWolf
+#emit
+
+#monster Metadata/Monsters/CompanionBear/CompanionBearPlayerSummoned BearCompanion
+#emit
+
+#monster Metadata/Monsters/LeagueExpeditionNew/PlayerSummoned/WardboundMinionPlayerSummoned Wardbound
+#limit WardboundLimit
+#emit
+	return minions
+end

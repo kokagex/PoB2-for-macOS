@@ -1,0 +1,8 @@
+-- Path of Building
+--
+-- Glove enchantment skills
+-- Skill data (c) Grinding Gear Games
+--
+return function(skills, mod, flag, skill)
+end
+

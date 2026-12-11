@@ -1,29 +1,21 @@
 -- Item data (c) Grinding Gear Games
-local itemBases = ...
+return function(itemBases)
 
-#type One Handed Sword
+#type One Hand Sword
 #socketLimit 3
-#influenceBaseTag sword
-
-#baseMatch Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/OneHandSword
-
-#base Metadata/items/Weapons/OneHandWeapons/OneHandSwords/OneHandSwordC
+#baseMatch BaseType Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/AbstractOneHandSword
 
 #forceHide true
 #base Metadata/Items/Weapons/OneHandWeapons/OneHandSwords/StormBladeOneHand
 #forceHide false
 
-#type One Handed Sword
-#subType Thrusting
-#influenceBaseTag sword
-#baseMatch Metadata/Items/Weapons/OneHandWeapons/OneHandThrustingSwords/Rapier
-
-#type Two Handed Sword
+#type Two Hand Sword
 #subType
-#socketLimit 6
-#influenceBaseTag 2h_sword
-#baseMatch Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSword
+#socketLimit 4
+#baseMatch BaseType Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/AbstractTwoHandSword
 
 #forceHide true
 #base Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/StormBladeTwoHand
+#base Metadata/Items/Weapons/TwoHandWeapons/TwoHandSwords/TwoHandSwordDev
 #forceHide false
+end
