@@ -1439,4 +1439,11 @@ return {
 	-- Fishing
 	-- =====================
 	["Fishing Rod"] = "釣竿",
+	["Runeforged Crescent Quarterstaff"] = "ルーンフォージの三日月のクォータースタッフ",
+	["Runeforged Gothic Quarterstaff"] = "ルーンフォージのゴシッククォータースタッフ",
+	["Runeforged Long Quarterstaff"] = "ルーンフォージのロングクォータースタッフ",
+	["Runeforged Steelpoint Quarterstaff"] = "ルーンフォージのスチールポイントクォータースタッフ",
+	["Runeforged Wrapped Quarterstaff"] = "ルーンフォージの巻き布のクォータースタッフ",
+	["Runemastered Gothic Quarterstaff"] = "ルーンマスターのゴシッククォータースタッフ",
+	["Runemastered Long Quarterstaff"] = "ルーンマスターのロングクォータースタッフ",
 }
