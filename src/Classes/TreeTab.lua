@@ -21,7 +21,25 @@ local s_byte = string.byte
 local tradeHelpers = require("Classes.TradeHelpers")
 local dkjson = require "dkjson"
 
-local TreeTabClass = newClass("TreeTab", "ControlHost")
+-- Helper function to find toast index by content pattern
+-- TODO: remove this when when we can control toast notifications better
+local function findToastIndex(pattern)
+	for i, msg in ipairs(main.toastMessages) do
+		if msg:match(pattern) then
+			return i
+		end
+	end
+	return nil
+end
+
+local function findPowerToastIndex()
+	for _, key in ipairs({ "tree.buildingPowerReport", "tree.buildingReportPaths" }) do
+		local index = findToastIndex("^" .. (i18n.t(key):gsub("%p", "%%%0")))
+		if index then
+			return index
+		end
+	end
+end
 
 ---@class TreeTab: ControlHost
 local TreeTabClass = newClass("TreeTab", "ControlHost")
@@ -290,12 +308,12 @@ function TreeTabClass:TreeTab(build)
 			return
 		end
 
-		local message = pathPower and "Building Report Paths" or "Building Power Report"
+		local message = pathPower and i18n.t("tree.buildingReportPaths") or i18n.t("tree.buildingPowerReport")
 		message = percent and string.format("%s... (%d%%)", message, percent) or message .. "..."
 
 		self.controls.powerReportList.label = message
 		self.lastProgressToastUpdate = now
-		local toastIndex = findToastIndex("^Building .*Report")
+		local toastIndex = findPowerToastIndex()
 		if toastIndex then
 			main.toastMessages[toastIndex] = message
 		else
@@ -308,7 +326,7 @@ function TreeTabClass:TreeTab(build)
 		local powerStat = self.build.calcsTab.powerStat or data.powerStatList[1]
 		local report = self:BuildPowerReportList(powerStat)
 		self.controls.powerReportList:SetReport(powerStat, report)
-		local toastIndex = findToastIndex("^Building .*Report")
+		local toastIndex = findPowerToastIndex()
 		if self.powerBuilderToastActive and toastIndex then
 			-- Remove the toast from the queue instead of triggering hide animation
 			-- This prevents issues when the toast is not currently displayed (queued behind another toast)

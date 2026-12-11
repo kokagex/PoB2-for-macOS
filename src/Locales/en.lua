@@ -146,6 +146,8 @@ return {
 	},
 	tree = {
 		comparedBuild = "Compared build: ",
+		buildingPowerReport = "Building Power Report",
+		buildingReportPaths = "Building Report Paths",
 		chooseVariant = "Choose %{name}",
 		allocateVariant = "Allocate",
 		tooltip = {
