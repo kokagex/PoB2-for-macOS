@@ -2,7 +2,7 @@
 
 上流: `PathOfBuildingCommunity/PathOfBuilding-PoE2` `dev` ブランチ
 ローカル: `kokagex/PoB2-for-macOS` `main` ブランチ
-最終同期: 2026-12-06 (Phase 15, 上流 commit `97b8e1d34` / dev = Release 0.23.1 + 後続 dev)
+最終同期: 2026-12-12 (Phase 16, 上流 commit `9a094f808` / dev = Release 0.25.0)
 
 ---
 
@@ -688,6 +688,53 @@ login を更新できないときの crash (#2604)、Mirrored の色 (#2605)、�
 - headless で 4 ビルドを計算: Chrono_RotA_derived / Lich_FotV は同じ。Chrono_RotA (Minion 234,069 → 272,472、ES 8,182 → 8,434) と sample (Minion 1,486,244 → 2,476,434、ES 12,367 → 13,934) は #1804 だけを戻すと前の数に戻る (Disciple of Varashta + Time-Lost ジュエル)
 - headless で 3 ビルドの tree / skills / items / calcs / config の Draw、ノードのツールチップ 410、アイテムのツールチップ 70 がエラー無し (上の既知の穴の 3 件を除く。前と同じ)
 - `scripts/build-app.sh --release` + `scripts/smoke-test.sh 30` PASS
+
+### ✅ Phase 16 — (2026-12-12): upstream/dev `9a094f808` (Release 0.25.0) まで同期
+
+`97b8e1d34` → `9a094f808` の 69 commits。src は 205 files (spec/ は取らない)。
+PoE2 1.0 のパッシブツリー `1_0` (最新のツリーになる)、3 つめの武器セット (#2684)、PoE2 のトリガー (#2589) とリーチ (#2626)、
+同じ名前の土台 (#2652、`data.itemBases` の鍵が Metadata の ID になる)、Withered (#2658)、Critical Weakness (#2659) ほか。
+GGG の poe2-skilltree-export 1.0.0 の data.json は、starthome の `knowledge/national-operations/tasks/poe2-1.0-tree/` に置いた。
+
+#### 方針別の扱い
+
+計算とデータ、画面、ツリーの 3 つの層に分け、別の写しで取り込んでから 1 つにまとめた。
+
+- calc (`bde0a7f50`、`7362f65fc`): Data 42 files と Modules 17 files、GameVersions に `1_0`。`CalcMirages.lua` は上流で消えたので消す。衝突 0。fork と上流の差の行数は前と同じで、増えたのは CalcTriggers.lua の `+=` を直した 4 行だけ
+- ui (`e43523642`、`0ccb886ae`、`151a76e68`): Classes 17 files、Build.lua / Main.lua、足した文言の i18n キー。衝突した 7 files は hunk ごとに選んだ。`IsKeyDown` の判定は `== 1` にそろえた
+- tree (`dfc4abfb9`): `tree-data/1_0` を足し、0_4 / 0_5 を更新。1_0 の .webp は `scripts/convert-tree-webp.sh` で PNG にする。0_4 は上流が今回から絵を配るので、`treedata_0_4.sgpak` もできる
+- `src/Export/*` (`761aa9634`): keep-ours をやめ、上流の形にそろえた (先生 2026-12-12「本家PoB2と開発を切り離す計画は破棄で」)。fork の Export は 1e8697e25 で写したきりで、独自の変更は無かった。PoE1 の名残 13 files は消える
+- 構文の変換: CalcTriggers.lua の `+=`、Item.lua の `+=` と `?.`、uModsToText.lua の `..=`
+- `pob2macos/tools/rebuild_archives.sh` (git の外): 版のループを `0_*` から `[0-9]*_*` にした。前のままでは 1_0 が sgpak に入らない
+
+#### 上流の変更で直した fork の所
+
+- `scripts/i18n/untranslated.lua`: #2652 のあと鍵を名前として読み、baseNames を 1,819/1,819 未訳と数えていた。`base.name` で数える
+- `src/Modules/Data.lua`: 土台の一覧の訳が、同じ名前の土台を見分ける ` (...)` を消していた (42 件)。訳した名前のあとに残す
+- 上の 2 つは `test/headless/test_count_untranslated.lua` に足した 2 つのテストで見る (直す前のコードで落ちることを確かめた)
+
+#### 日本語化
+
+1.0 で増えた英語の行 894 (ノード名 358、ノードの効果 519、土台の名前 7、土台の固有の効果 8、ユニークの効果 2) を訳した (`4fd47771a`)。
+868 は poe2db の 1.0 ツリーの英日をノード ID で結んだ。26 は poe2db に無いか、poe2db の日本語の数や名前が誤っていたので、既存の辞書の言葉で訳した。
+
+#### 既知の穴
+
+- i18n を通していない英語: TreeTab の toast "Building Power Report"、Build の武器セットの警告、ConfigTab の source の文字
+- ノードのツールチップで `Data/StatDescriptions/<scope>.lua` が無くて落ちるノードは、1_0 の newBuild で 33 (Phase 15 の前から同じ種類)
+- アプリの zip は 423MB (v0.19.1) から 910MB になった。1_0 (約 190MB) と 0_4 (約 290MB) の絵が増えた分。絵はそのままの PNG と sgpak の両方で入る (前から同じ)
+
+#### 検証
+
+- 変えた Lua が `luajit -bl` PASS (まとめ先 84/84、Export 73/73)。`luarocks path` を eval した shell では LUA_PATH が jit.* を隠し `-bl` が落ちるので、eval しない shell で回す
+- busted 123/123
+- `test_count_untranslated.lua` 19/19、`test_ja_labels_after_buildoutput.lua` 4/4、`test_jewel_radius_ring.lua` 3/3
+- `count_untranslated` の未訳の行の集合を取り込む前 (tree 0_5) と比べ、tree 0_5 / 1_0 とも 9 つの分けで増えた行 0
+- headless で 1_0 の newBuild: ノード 5,422、5 つのタブの Draw 5/5、ノードのツールチップ 5,389/5,422
+- headless で 4 ビルド (どれも tree 0_5): Draw 5/5、ノードのツールチップ 519/524、アイテムのツールチップ 76/76 (前と同じ)
+- headless で 4 ビルドを計算: Chrono_RotA のミニオン DPS だけが 272,472.2 → 222,931.9。このビルドは Withered を 10 重ねる設定で、#2658 が Withered を混沌の被ダメージ増加から継続ダメージの被ダメージ増加に変えた。混沌の一撃の平均が 51,939 → 34,626 (1/1.5) になった分が差の全部。ほかの 3 ビルドは同じ
+- `scripts/build-app.sh --release` (sgpak 5 つ) + `scripts/smoke-test.sh 30` PASS
+- `cd mcp/server && npm test` は、MCP を ab0d88b42 で消したので回す物が無い
 
 ---
 
