@@ -2287,6 +2287,8 @@ skills["BitterDeadPlayer"] = {
 			damageIncrementalEffectiveness = 0.0096000004559755,
 			statDescriptionScope = "bitter_dead_statset_1",
 			baseFlags = {
+				spell = true,
+				area = true,
 			},
 			constantStats = {
 				{ "movement_speed_+%_final_while_performing_action", -70 },
@@ -2357,6 +2359,8 @@ skills["BitterDeadPlayer"] = {
 			damageIncrementalEffectiveness = 0.0096000004559755,
 			statDescriptionScope = "bitter_dead_statset_2",
 			baseFlags = {
+				spell = true,
+				area = true,
 			},
 			constantStats = {
 				{ "movement_speed_+%_final_while_performing_action", -70 },
@@ -2427,6 +2431,8 @@ skills["BitterDeadPlayer"] = {
 			damageIncrementalEffectiveness = 0.0096000004559755,
 			statDescriptionScope = "bitter_dead_statset_3",
 			baseFlags = {
+				spell = true,
+				area = true,
 			},
 			constantStats = {
 				{ "movement_speed_+%_final_while_performing_action", -70 },
@@ -15490,11 +15496,6 @@ skills["SanguineRevelryPlayer"] = {
 			incrementalEffectiveness = 0.050000000745058,
 			damageIncrementalEffectiveness = 0.0089999996125698,
 			statDescriptionScope = "sanguine_revelry",
-			statMap = {
-				["sanguine_revelry_rage_gain_per_pickup"] = {
-					flag("Condition:CanGainRage", { type = "GlobalEffect", effectType = "Buff", effectName = "Sanguine Revelry" }),
-				},
-			},
 			baseFlags = {
 			},
 			constantStats = {
