@@ -702,7 +702,7 @@ GGG の poe2-skilltree-export 1.0.0 の data.json は、starthome の `knowledge
 
 - calc (`bde0a7f50`、`7362f65fc`): Data 42 files と Modules 17 files、GameVersions に `1_0`。`CalcMirages.lua` は上流で消えたので消す。衝突 0。fork と上流の差の行数は前と同じで、増えたのは CalcTriggers.lua の `+=` を直した 4 行だけ
 - ui (`e43523642`、`0ccb886ae`、`151a76e68`): Classes 17 files、Build.lua / Main.lua、足した文言の i18n キー。衝突した 7 files は hunk ごとに選んだ。`IsKeyDown` の判定は `== 1` にそろえた
-- tree (`dfc4abfb9`): `tree-data/1_0` を足し、0_4 / 0_5 を更新。1_0 の .webp は `scripts/convert-tree-webp.sh` で PNG にする。0_4 は上流が今回から絵を配るので、`treedata_0_4.sgpak` もできる
+- tree (`dfc4abfb9`): `tree-data/1_0` を足し、0_4 / 0_5 を更新。1_0 の .webp は `scripts/convert-tree-webp.sh` で PNG にする。0_4 は上流が今回から絵を配るが、アプリには入れない (先生 2026-12-12「基本的に旧ビルドはあたらしいシーズンではツリー自体が違うのでつかえないのは仕様です」、絵を外す問いに「はい」)。0_4 は tree.lua と tree.json だけで、絵が無くても `main:LoadTree("0_4")` で読める (ノード 4,701)
 - `src/Export/*` (`761aa9634`): keep-ours をやめ、上流の形にそろえた (先生 2026-12-12「本家PoB2と開発を切り離す計画は破棄で」)。fork の Export 67 files のうち 24 は上流のどの版とも中身が合わなかったが、違いは Windows 用の書き方 (`bun_extract_file.exe`、`del /Q`) と PoE1 の名残で、macOS / i18n / PRJ- の印は 0 件だった。前の中身は main の歴史 (14ac28943 まで) に残る。PoE1 の名残 13 files は消える
 - 構文の変換: CalcTriggers.lua の `+=`、Item.lua の `+=` と `?.`、uModsToText.lua の `..=`
 - `pob2macos/tools/rebuild_archives.sh` (git の外): 版のループを `0_*` から `[0-9]*_*` にした。前のままでは 1_0 が sgpak に入らない
@@ -712,29 +712,33 @@ GGG の poe2-skilltree-export 1.0.0 の data.json は、starthome の `knowledge
 - `scripts/i18n/untranslated.lua`: #2652 のあと鍵を名前として読み、baseNames を 1,819/1,819 未訳と数えていた。`base.name` で数える
 - `src/Modules/Data.lua`: 土台の一覧の訳が、同じ名前の土台を見分ける ` (...)` を消していた (42 件)。訳した名前のあとに残す
 - 上の 2 つは `test/headless/test_count_untranslated.lua` に足した 2 つのテストで見る (直す前のコードで落ちることを確かめた)
+- `src/Classes/TreeTab.lua`: ui の層 (`e43523642`) で衝突を解いたとき、上流 #1769 の `local function findToastIndex` を落とし、パワーレポートを作るたびに「nil を呼んだ」エラーになっていた。上流の形に戻した (`e71ddecc2`、`test/headless/test_power_report_toast.lua`)。取り込んだ全ファイルで、上流の local 関数の名前が写しに定義されているかを照らし、ほかに落ちは無かった
+- `scripts/build-app.sh`: release の zip を `zip -r` で足し書きしていて、アプリから消したファイル (0_4 の絵) が zip に残っていた。作る前に古い zip を消す
 
 #### 日本語化
 
 1.0 で増えた英語の行 894 (ノード名 358、ノードの効果 519、土台の名前 7、土台の固有の効果 8、ユニークの効果 2) を訳した (`4fd47771a`)。
 868 は poe2db の 1.0 ツリーの英日をノード ID で結んだ。26 は poe2db に無いか、poe2db の日本語の数や名前が誤っていたので、既存の辞書の言葉で訳した。
+上流 0.25.0 で増えた画面の文言 (Calcs の label 22、Config の label 10、Empowered Sparks II の名前と説明、パワーレポートの toast 2) も訳した (`e71ddecc2`)。`test/unit/test_ja_ui_labels_translated.lua` が、ja の訳が無い Calcs の label と Config の項目の数を見る
 
 #### 既知の穴
 
-- i18n を通していない英語: TreeTab の toast "Building Power Report"、Build の武器セットの警告、ConfigTab の source の文字
+- i18n を通していない英語: Build の武器セットの警告、ConfigTab の source の文字、TreeTab の "Show / Hide Power Report" (前から英語)
 - ノードのツールチップで `Data/StatDescriptions/<scope>.lua` が無くて落ちるノードは、1_0 の newBuild で 33 (Phase 15 の前から同じ種類)
 - 1_0 のツリーには宝石の絵 (Time-Lost Sapphire など) が無く、ソケットの宝石の絵が出ない (`missing asset with name Time-Lost Sapphire`)。上流の 1_0 の tree.lua も同じ
-- アプリの zip は 423MB (v0.19.1) から 910MB になった。1_0 (約 190MB) と 0_4 (約 290MB) の絵が増えた分。絵はそのままの PNG と sgpak の両方で入る (前から同じ)
+- アプリの zip は 423MB (v0.19.1) から 609MB になった。1_0 の絵が増えた分。絵はそのままの PNG と sgpak の両方で入る (前から同じ)
 
 #### 検証
 
 - 変えた Lua が `luajit -bl` PASS (まとめ先 84/84、Export 73/73)。`luarocks path` を eval した shell では LUA_PATH が jit.* を隠し `-bl` が落ちるので、eval しない shell で回す
-- busted 123/123
-- `test_count_untranslated.lua` 19/19、`test_ja_labels_after_buildoutput.lua` 4/4、`test_jewel_radius_ring.lua` 3/3
+- busted 125/125
+- `test_power_report_toast.lua` 6/6、`test_count_untranslated.lua` 19/19、`test_ja_labels_after_buildoutput.lua` 4/4、`test_jewel_radius_ring.lua` 3/3
 - `count_untranslated` の未訳の行の集合を取り込む前 (tree 0_5) と比べ、tree 0_5 / 1_0 とも 9 つの分けで増えた行 0
 - headless で 1_0 の newBuild: ノード 5,422、5 つのタブの Draw 5/5、ノードのツールチップ 5,389/5,422
 - headless で 4 ビルド (どれも tree 0_5): Draw 5/5、ノードのツールチップ 519/524、アイテムのツールチップ 76/76 (前と同じ)
 - headless で 4 ビルドを計算: Chrono_RotA のミニオン DPS だけが 272,472.2 → 222,931.9。このビルドは Withered を 10 重ねる設定で、#2658 が Withered を混沌の被ダメージ増加から継続ダメージの被ダメージ増加に変えた。CalcPerform.lua の Withered の 2 行だけを前に戻すと 272,472.2 に戻る。ほかの 3 ビルドは同じ
-- `scripts/build-app.sh --release` (sgpak 5 つ) + `scripts/smoke-test.sh 30` PASS
+- `scripts/build-app.sh --release` (sgpak 4 つ: assets、common、0_5、1_0。zip 608,587,617 bytes) + `scripts/smoke-test.sh 30` PASS
+- ミュトスとロゴスに 1 回見せた。ロゴスは 14 の所のうち 7 を見て、Item.lua の goto (:819-835、:1145-1154)、ItemsTab.lua:1968、CalcTriggers の `+=`、uModsToText、Data.lua は見られなかった
 - `cd mcp/server && npm test` は、MCP を ab0d88b42 で消したので回す物が無い
 
 ---
