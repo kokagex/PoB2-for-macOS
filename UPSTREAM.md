@@ -703,7 +703,7 @@ GGG の poe2-skilltree-export 1.0.0 の data.json は、starthome の `knowledge
 - calc (`bde0a7f50`、`7362f65fc`): Data 42 files と Modules 17 files、GameVersions に `1_0`。`CalcMirages.lua` は上流で消えたので消す。衝突 0。fork と上流の差の行数は前と同じで、増えたのは CalcTriggers.lua の `+=` を直した 4 行だけ
 - ui (`e43523642`、`0ccb886ae`、`151a76e68`): Classes 17 files、Build.lua / Main.lua、足した文言の i18n キー。衝突した 7 files は hunk ごとに選んだ。`IsKeyDown` の判定は `== 1` にそろえた
 - tree (`dfc4abfb9`): `tree-data/1_0` を足し、0_4 / 0_5 を更新。1_0 の .webp は `scripts/convert-tree-webp.sh` で PNG にする。0_4 は上流が今回から絵を配るので、`treedata_0_4.sgpak` もできる
-- `src/Export/*` (`761aa9634`): keep-ours をやめ、上流の形にそろえた (先生 2026-12-12「本家PoB2と開発を切り離す計画は破棄で」)。fork の Export は 1e8697e25 で写したきりで、独自の変更は無かった。PoE1 の名残 13 files は消える
+- `src/Export/*` (`761aa9634`): keep-ours をやめ、上流の形にそろえた (先生 2026-12-12「本家PoB2と開発を切り離す計画は破棄で」)。fork の Export 67 files のうち 24 は上流のどの版とも中身が合わなかったが、違いは Windows 用の書き方 (`bun_extract_file.exe`、`del /Q`) と PoE1 の名残で、macOS / i18n / PRJ- の印は 0 件だった。前の中身は main の歴史 (14ac28943 まで) に残る。PoE1 の名残 13 files は消える
 - 構文の変換: CalcTriggers.lua の `+=`、Item.lua の `+=` と `?.`、uModsToText.lua の `..=`
 - `pob2macos/tools/rebuild_archives.sh` (git の外): 版のループを `0_*` から `[0-9]*_*` にした。前のままでは 1_0 が sgpak に入らない
 
@@ -722,6 +722,7 @@ GGG の poe2-skilltree-export 1.0.0 の data.json は、starthome の `knowledge
 
 - i18n を通していない英語: TreeTab の toast "Building Power Report"、Build の武器セットの警告、ConfigTab の source の文字
 - ノードのツールチップで `Data/StatDescriptions/<scope>.lua` が無くて落ちるノードは、1_0 の newBuild で 33 (Phase 15 の前から同じ種類)
+- 1_0 のツリーには宝石の絵 (Time-Lost Sapphire など) が無く、ソケットの宝石の絵が出ない (`missing asset with name Time-Lost Sapphire`)。上流の 1_0 の tree.lua も同じ
 - アプリの zip は 423MB (v0.19.1) から 910MB になった。1_0 (約 190MB) と 0_4 (約 290MB) の絵が増えた分。絵はそのままの PNG と sgpak の両方で入る (前から同じ)
 
 #### 検証
@@ -732,7 +733,7 @@ GGG の poe2-skilltree-export 1.0.0 の data.json は、starthome の `knowledge
 - `count_untranslated` の未訳の行の集合を取り込む前 (tree 0_5) と比べ、tree 0_5 / 1_0 とも 9 つの分けで増えた行 0
 - headless で 1_0 の newBuild: ノード 5,422、5 つのタブの Draw 5/5、ノードのツールチップ 5,389/5,422
 - headless で 4 ビルド (どれも tree 0_5): Draw 5/5、ノードのツールチップ 519/524、アイテムのツールチップ 76/76 (前と同じ)
-- headless で 4 ビルドを計算: Chrono_RotA のミニオン DPS だけが 272,472.2 → 222,931.9。このビルドは Withered を 10 重ねる設定で、#2658 が Withered を混沌の被ダメージ増加から継続ダメージの被ダメージ増加に変えた。混沌の一撃の平均が 51,939 → 34,626 (1/1.5) になった分が差の全部。ほかの 3 ビルドは同じ
+- headless で 4 ビルドを計算: Chrono_RotA のミニオン DPS だけが 272,472.2 → 222,931.9。このビルドは Withered を 10 重ねる設定で、#2658 が Withered を混沌の被ダメージ増加から継続ダメージの被ダメージ増加に変えた。CalcPerform.lua の Withered の 2 行だけを前に戻すと 272,472.2 に戻る。ほかの 3 ビルドは同じ
 - `scripts/build-app.sh --release` (sgpak 5 つ) + `scripts/smoke-test.sh 30` PASS
 - `cd mcp/server && npm test` は、MCP を ab0d88b42 で消したので回す物が無い
 
