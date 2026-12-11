@@ -1,3 +1,22 @@
+VERSION[0.20.0][2026/12/12]
+
+--- PoE2 1.0 のパッシブツリー / PoE2 1.0 passive tree ---
+* 上流 PathOfBuilding-PoE2 dev を Release 0.25.0 (9a094f808) まで同期 (Phase 16、69 commits)
+* PoE2 1.0 のパッシブツリー (1_0) が入り、新しいビルドは 1.0 のツリーで開く。3 つめの武器セット、トリガーとリーチの計算、同じ名前の土台の見分け、Withered と Critical Weakness の変更
+* 日本語: 1.0 で増えたノード名・ノードの効果・土台の名前など 894 行と、計算・設定の画面で増えた文字 (リーチ、レディスタンス、ステルスほか) を訳した
+* ツリー: パワーレポート (熱地図) を作るたびに出ていたエラーを修正
+* 0.4 のツリーの絵は入れていない (旧シーズンのビルドは新しいシーズンではツリーが違うため)。アプリの zip は約 620MB
+* 1.0 のツリーには宝石の絵がまだ無く、ソケットの宝石の絵が出ない (上流も同じ)
+* ※ zip の再ダウンロード(再インストール)が必要です
+
+* Synced upstream PathOfBuilding-PoE2 dev through Release 0.25.0 (9a094f808; Phase 16, 69 commits)
+* Adds the PoE2 1.0 passive tree (1_0); new builds open on the 1.0 tree. Third weapon set, trigger and leech calculations, telling same-named bases apart, Withered and Critical Weakness changes
+* Japanese: translated 894 new 1.0 lines (node names, node stats, base names and more) and the new Calcs / Config labels (leech, ready stance, stealth and more)
+* Tree: fixed an error every time the power report (heat map) was built
+* The 0.4 tree art is no longer bundled (older-season builds use a different tree). The app zip is about 620MB
+* The 1.0 tree has no jewel art yet, so socketed jewel images are not shown (same upstream)
+* Note: a fresh zip download (reinstall) is required.
+
 VERSION[0.19.1][2026/12/06]
 
 --- Apple Silicon と Intel の両方で動く形に / Universal build for Apple Silicon and Intel ---
