@@ -67,4 +67,30 @@ for _, base in pairs(data.itemBases) do
 end
 check("every base implicit line left in English is counted under baseImplicits", #implicitNotCounted == 0, #implicitNotCounted .. " e.g. " .. tostring(implicitNotCounted[1]))
 
+local baseNameWrong = {}
+for _, base in pairs(data.itemBases) do
+	local clean = base.name:gsub(" %(.+%)", "")
+	if (i18n.lookup("baseNames", clean) ~= nil) == (out.baseNames.missed[clean] ~= nil) then
+		baseNameWrong[#baseNameWrong + 1] = clean
+	end
+end
+for key in pairs(out.baseNames.missed) do
+	if key:find("^Metadata/") then baseNameWrong[#baseNameWrong + 1] = key end
+end
+check("baseNames counts a base by the name it shows, translated or not", #baseNameWrong == 0, #baseNameWrong .. " e.g. " .. tostring(baseNameWrong[1]))
+
+local distinctionLost = {}
+for _, list in pairs(data.itemBaseLists) do
+	for _, entry in ipairs(list) do
+		local visible = 0
+		for _, b in ipairs(data.itemBasesByName[entry.name] or {}) do
+			if not b.hidden then visible = visible + 1 end
+		end
+		if visible > 1 and not entry.label:find("(", 1, true) then
+			distinctionLost[#distinctionLost + 1] = entry.name
+		end
+	end
+end
+check("a base list label keeps the (...) that tells same-named bases apart", #distinctionLost == 0, #distinctionLost .. " e.g. " .. tostring(distinctionLost[1]))
+
 os.exit(fails == 0 and 0 or 1)

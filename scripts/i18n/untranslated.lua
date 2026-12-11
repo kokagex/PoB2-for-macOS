@@ -76,8 +76,8 @@ local function collectUniques(out)
 end
 
 local function collectBases(out)
-	for name, base in pairs(data.itemBases) do
-		local clean = name:gsub(" %(.+%)", "")
+	for _, base in pairs(data.itemBases) do
+		local clean = base.name:gsub(" %(.+%)", "")
 		record(out.baseNames, clean, not i18n.lookup("baseNames", clean))
 		for raw in (base.implicit or ""):gmatch("[^\n]+") do
 			local line = raw:gsub("^{[^}]*}", "")

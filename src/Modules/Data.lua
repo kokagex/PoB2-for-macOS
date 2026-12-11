@@ -1307,7 +1307,11 @@ function data.rebuildItemListLabels()
 	for _, list in pairs(data.itemBaseLists) do
 		for _, entry in ipairs(list) do
 			local cleanName = entry.name:gsub(" %(.+%)","")
+			local distinction = (entry.label or ""):sub(#entry.name + 1):match("^ %((.+)%)$")
 			entry.label = i18n.lookup("baseNames", cleanName) or cleanName
+			if distinction then
+				entry.label = entry.label .. " (" .. i18n.translateModLine(distinction) .. ")"
+			end
 		end
 	end
 end
