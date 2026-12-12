@@ -80,6 +80,22 @@ If you find any bugs or crashes, please report them on [Issues](https://github.c
 
 ## バージョン履歴 / Version History
 
+### v0.20.1 (2026-12-12)
+
+- 上流 PathOfBuilding-PoE2 dev を c5f803d89 まで同期 (Phase 17、27 commits)
+- 1.0 のスキルの宝石が入った (971 → 1,248)。Warband のノード、Sanctified、Prospero's Coin の装備枠、ディケイとガードほか
+- 日本語: 1.0 の宝石の名前・説明・説明窓の行、アイテムの mod 742 と土台の名前 103、サイドバーの名前 (ディケイ、ガード、リーチ、ルーンワード) を訳した
+- ツリー: 1.0 のツリーで検索窓に文字を入れるとエラーになる不具合を修正 (取り込みで入った物)
+- 保存した 0.4 / 0.5 のビルドは、0_5 のツリーも 1.0 に近い中身になったため、取ったノードが大きく減る (上流の変更)
+
+---
+
+- Synced upstream PathOfBuilding-PoE2 dev through c5f803d89 (Phase 17, 27 commits)
+- Adds the 1.0 skill gems (971 → 1,248). Warband nodes, Sanctified, the Prospero's Coin slots, Decay and Guard and more
+- Japanese: translated the 1.0 gem names, descriptions and tooltip lines, 742 item mods, 103 base names, and the new sidebar labels (decay, guard, leech, runic ward)
+- Tree: fixed an error when typing in the search box on the 1.0 tree (came in with this sync)
+- Saved 0.4 / 0.5 builds lose most allocated nodes, because upstream made the 0_5 tree nearly the same as 1.0
+
 ### v0.20.0 (2026-12-12)
 
 - 上流 PathOfBuilding-PoE2 dev を Release 0.25.0 (9a094f808) まで同期 (Phase 16、69 commits)

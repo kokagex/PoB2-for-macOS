@@ -743,6 +743,54 @@ GGG の poe2-skilltree-export 1.0.0 の data.json は、starthome の `knowledge
 
 ---
 
+### ✅ Phase 17 — v0.20.1 (2026-12-12): upstream/dev `c5f803d89` まで同期
+
+`9a094f808` → `c5f803d89` の 27 commits (新しいリリースのタグは無い)。src は 523 files (spec/ と `*.dds.zst` の宝石の絵は取らない)。
+1.0 のスキル (`d6633d642` 1.0 Export #2725、宝石 971 → 1,248)、Warband のノード (variantRequirement)、Sanctified、Prospero's Coin の装備枠、ディケイとガード、#2737 (Full DPS で落ちる直し) ほか。
+
+#### 方針別の扱い
+
+- 1 つの写しで `git diff 9a094f808 c5f803d89 -- src ':!src/TreeData' | git apply --3way` (`24d44241e`)。衝突 6 files を hunk ごとに選んだ
+  - `Data/Skills/act_str.lua`、`sup_dex.lua`、`sup_int.lua`: 上流
+  - `Data/Pantheons.lua`: fork の形 (keep-ours、前から同じ)
+  - `Classes/Item.lua`: 上流の `inGrantedSkillSection = false` と Sanctified の読み取りを取り、fork に無かった Sanctified の書き出し (#1727) も足した
+  - `Classes/PassiveTreeView.lua`: Warband の判定を fork のノードを描く loop と検索に入れ、LessLuminance は fork の形を残した。`checkUnlockConstraints` の `?.` を `(… or {}).alloc` に変換した
+- tree-data: 0_5 の tree.lua / tree.json と dds.zst 29 個を上流で置き直し、`scripts/convert-tree-dds.sh` で atlas を作り直した (25 sheets)。1_0 の tree.lua も上流で置き直した
+- 上流 `d6633d642` は 0_5 の tree.lua を 1.0 とほぼ同じ中身にした (ノード 5,441 のうち 5,421 が 1_0 と同じ)。保存した 0_5 のビルドは取ったノードが減る (Chrono_RotA 130 → 26)。先生 2026-12-12「基本的に旧ビルドはあたらしいシーズンではツリー自体が違うのでつかえないのは仕様です」に合うので、上流のとおりにした
+
+#### 上流の変更で直した fork の所
+
+- `src/Modules/StatDescriber.lua`: スキル個別の説明ファイルを fork だけ `src/Data/StatDescriptions/...` で探していて (1e8697e25 から)、headless では宝石の説明窓 568/1,244 とノードの説明窓 33 が落ちていた (Phase 15 と 16 の既知の穴)。上流と同じ `Data/...` にした (`27d364a40`、`test/headless/test_skill_stat_scope.lua`)。アプリは Resources に `Data -> src/Data` の symlink があるので、どちらの道でも当たる
+- `src/Classes/PassiveTreeView.lua`: 衝突を解いたとき、上流が `DoesNodeMatchSearchParams(build, node)` の引数で受ける build を使う 1 行を、fork の `(node)` の関数に入れていた。global の build を立てるのは HeadlessWrapper だけなので、アプリでは 1_0 の木で検索すると毎フレーム落ちる。署名を上流にそろえた (`38be90d6c`、`test/headless/test_tree_search_without_global_build.lua`)。変えた Classes / Modules で global の build を引く所は、ほかに無い (`luajit -bl` の `GGET "build"` で数えた)
+
+#### 日本語化
+
+- 宝石 (`72e8a14d2`、`2cccfd5cd`): 名前 322、状態名と二次スキル名 97、系統名 11、説明 104、フレーバー 13、説明窓の行 885 (stat_descriptions_custom)、宝石の種類 5、タグ 11、武器の要求 8、ルーンワードのコスト。訳語は poe2db の日本語を借り、無い物は既存の辞書の言葉で訳した
+- アイテム (`8db9e475a`): mod の型 742 (mod_stat_lines)、土台の名前 103
+- 画面 (`303e3812d`、`38be90d6c`): Config 4、Calcs 6、サイドバー 15 (ディケイ、ガード、リーチ量と持続時間、ルーンワード)、Prospero's Coin の装備枠と種類。`test/headless/test_ja_screen_labels_lookup.lua` が、サイドバーの label と装備枠と種類の名前に ja の訳があるかを見る
+
+#### 既知の穴
+
+- 宝石の説明窓の「(Not supported in PoB yet)」は `Main.lua` で英語に固定されている (前から同じ)
+- 宝石の絵: 上流の `gem-icons_64_64_BC1.dds.zst` を取っていない。`src/Data/Skills` の背景は 700_372 などで、SkillAssets は 708_380 を指す (前から合っていない)
+- 訳語がゲームの表示と合っているかは、ゲームで確かめていない
+
+#### 検証
+
+- 変えた Lua 510 が `luajit -bl` PASS
+- busted 125/125
+- headless: `test_count_untranslated` 19/19、`test_ja_labels_after_buildoutput` 4/4、`test_jewel_radius_ring` 3/3、`test_power_report_toast` 6/6、`test_skill_stat_scope` 2/2、`test_tree_search_without_global_build` 3/3、`test_ja_screen_labels_lookup` PASS
+- `python3 scripts/test_convert_tree_dds.py` OK
+- 宝石 1,244 の説明窓: エラー 0、名前の未訳 0、説明の未訳 0。1.0 で増えた説明窓の英語の行 2,096 種のうち、残りは「(Not supported in PoB yet)」の付いた 124 だけ
+- `count_untranslated` (tree 1_0) の未訳の行の集合を取り込む前と比べ、9 つの分けで増えた行 0。itemMods 1,842 → 1,611、uniqueMods 825 → 770、baseNames 772 → 758、baseImplicits 89 → 75
+- headless で 1_0 の newBuild: ノード 5,422、Draw 5/5、ノードのツールチップ 5,422/5,422。4 ビルド: Draw 5/5、ノード 134/134、アイテム 76/76、エラー 0
+- 4 ビルドの宝石: 数は前と同じで欠けた宝石は増えない。Overcharge → Overamplification、Bidding III → Master's Will、Blind II → Blinding Potency などは上流の読み替えで新しい名前になる
+- 4 ビルドの計算は、ツリーが 1.0 に近くなった分で大きく変わる (Lich_FotV の DPS 5,132 → 2,690.9)。古い 0_5 の tree.lua に一時的に戻すと宝石の 1.0 の数値だけの差になる (Lich_FotV 6,220.2、Chrono_RotA のミニオン DPS 222,931.9 → 93,641.7)
+- `scripts/build-app.sh --release` (zip 645,388,094 bytes) + `scripts/smoke-test.sh 30` PASS
+- ミュトスとロゴスに 1 回見せ、2 つを直した (上の PassiveTreeView と画面の名前)
+
+---
+
 ## ✅ 完了 — i18n翻訳辞書 / Completed — i18n Dictionary Updates
 
 Phase 2のStatDescriptionsデータ同期でdesc.textが変わったため更新を実施:
