@@ -1759,7 +1759,8 @@ function calcs.offence(env, actor, activeSkill)
 	end
 	if skillModList:Flag(skillCfg, "RevivingMinion") then
 		local MinionRevivalSpeedMod = calcLib.mod(skillModList, skillCfg, "MinionRevivalSpeed")
-		local baseMinionRevivalTime = skillModList:Override(skillCfg, "BaseReviveTime") or data.misc.MinionRevivalTimeBase
+		local baseMinionRevivalTime = skillModList:Override(skillCfg, "BaseReviveTime") or (activeSkill.skillTypes[SkillType.CreatesCompanion] and data.misc.CompanionRevivalTimeBase or data.misc.MinionRevivalTimeBase)
+
 		output.MinionRevivalSpeed = baseMinionRevivalTime * (1 / MinionRevivalSpeedMod)
 		if breakdown then
 			breakdown.MinionRevivalSpeed = {
@@ -2573,6 +2574,7 @@ function calcs.offence(env, actor, activeSkill)
 	end
 
 	-- Cache global damage disabling flags
+	local canDealDamageOverTime = not skillModList:Flag(skillCfg, "DealNoDamageOverTime")
 	local canDeal = { }
 	for _, damageType in ipairs(dmgTypeList) do
 		canDeal[damageType] = not skillModList:Flag(skillCfg, "DealNo"..damageType, "DealNoDamage")
@@ -5549,7 +5551,7 @@ function calcs.offence(env, actor, activeSkill)
 		---@param defaultDamageTypes table
 		local function calcDamagingAilmentOutputs(ailment, ailmentDamageType, defaultDamageTypes)
 
-			if not canDeal[ailmentDamageType] then
+			if not canDealDamageOverTime or not canDeal[ailmentDamageType] then
 				return
 			end
 
@@ -6330,7 +6332,13 @@ function calcs.offence(env, actor, activeSkill)
 		combineStat("ImpaleModifier", "CHANCE", "ImpaleChance")
 	end
 
-	if skillData.decay and canDeal.Chaos then
+	-- Decay debuff (1.0): totals are calculated for the whole build in calcs.perform
+	if output.DecayUptimeRatio then
+		skillFlags.decayInteraction = true
+		output.DecayInflicted = activeSkill.decayInflicted
+	end
+
+	if canDealDamageOverTime and skillData.decay and canDeal.Chaos then
 		-- Calculate DPS for Decay effect
 		skillFlags.decay = true
 		activeSkill.decayCfg = {
@@ -6376,7 +6384,7 @@ function calcs.offence(env, actor, activeSkill)
 	end
 
 	local baseDropsBurningGround = modDB:Sum("BASE", nil, "DropsBurningGround")
-	if baseDropsBurningGround > 0 then
+	if canDealDamageOverTime and baseDropsBurningGround > 0 then
 		if canDeal.Fire then
 			local dotCfg = {
 				flags = bor(ModFlag.Dot),
@@ -6438,7 +6446,9 @@ function calcs.offence(env, actor, activeSkill)
 	activeSkill.dotCfg = dotCfg
 	output.TotalDotInstance = 0
 
-	runSkillFunc("preDotFunc")
+	if canDealDamageOverTime then
+		runSkillFunc("preDotFunc")
+	end
 
 	---Section Handles Generic Damage over time [DOT]
 	for _, damageType in ipairs(dmgTypeList) do
@@ -6446,12 +6456,20 @@ function calcs.offence(env, actor, activeSkill)
 		dotTypeCfg.keywordFlags = bor(dotTypeCfg.keywordFlags, KeywordFlag[damageType.."Dot"])
 		activeSkill["dot"..damageType.."Cfg"] = dotTypeCfg
 		local baseVal
+		local decayBonus
 		if canDeal[damageType] then
 			baseVal = skillData[damageType.."Dot"] or 0
+			if skillData[damageType.."DotIfDecay"] then
+				-- Extra damage while the target has Decay; this skill removes Decay, so it lasts only as long as the Decay does
+				skillFlags.removesDecay = true
+				decayBonus = skillData[damageType.."DotIfDecay"]
+				output.DecayBonusUptime = (output.DecayUptimeRatio or 0) / 100
+				baseVal = baseVal + decayBonus * output.DecayBonusUptime
+			end
 		else
 			baseVal = 0
 		end
-		if baseVal > 0 or (output[damageType.."Dot"] or 0) > 0 then
+		if canDealDamageOverTime and (baseVal > 0 or (output[damageType.."Dot"] or 0) > 0) then
 			skillFlags.dot = true
 			local effMult = 1
 			--Section handles Enemy Damage Taken based on Configs
@@ -6488,6 +6506,13 @@ function calcs.offence(env, actor, activeSkill)
 			end
 			if breakdown then
 				breakdown[damageType.."Dot"] = { }
+				if decayBonus then
+					t_insert(breakdown[damageType.."Dot"], "Base damage per second:")
+					t_insert(breakdown[damageType.."Dot"], s_format("%.1f ^8(base damage)", baseVal - decayBonus * output.DecayBonusUptime))
+					t_insert(breakdown[damageType.."Dot"], s_format("+ %.1f ^8(extra damage while target has Decay)", decayBonus))
+					t_insert(breakdown[damageType.."Dot"], s_format("x %.2f ^8(Decay uptime)", output.DecayBonusUptime))
+					t_insert(breakdown[damageType.."Dot"], s_format("= %.1f", baseVal))
+				end
 				breakdown.dot(breakdown[damageType.."Dot"], baseVal, inc, more, mult, nil, aura, effMult, total)
 			end
 		end

@@ -32,7 +32,7 @@ function checkUnlockConstraints(build, node)
 	end
 	if node.unlockConstraint then
 			for _, nodeId in ipairs(node.unlockConstraint.nodes) do
-				if nodeId and not build.spec.nodes[nodeId].alloc then
+				if nodeId and not (build.spec.nodes[nodeId] or {}).alloc then
 					return false
 				end
 			end
@@ -350,7 +350,8 @@ function PassiveTreeViewClass:Draw(build, viewPort, inputEvents)
 		-- Use spec.nodes so hover matches rendered nodes/allocation state
 		-- (per-frame node iteration debug removed)
 		for nodeId, node in pairs(spec.nodes) do
-			if node.rsq and node.group and not node.isProxy and not node.group.isProxy and not node.isAscendancyStart then
+			if node.rsq and node.group and not node.isProxy and not node.group.isProxy and not node.isAscendancyStart
+				and (not node.variantRequirement or spec:IsNodeVariantVisible(node)) then
 				-- Node has a defined size (i.e. has artwork)
 				local vX = curTreeX - node.x
 				local vY = curTreeY - node.y
@@ -913,12 +914,16 @@ function PassiveTreeViewClass:Draw(build, viewPort, inputEvents)
 			and vpMinY <= connector.maxY and connector.minY <= vpMaxY then
 			local node1 = spec.nodes[connector.nodeId1]
 			local node2 = spec.nodes[connector.nodeId2]
+			if (node1.variantRequirement and not spec:IsNodeVariantVisible(node1)) or (node2.variantRequirement and not spec:IsNodeVariantVisible(node2)) then
+				goto continueConnector
+			end
 			if not node1.unlockConstraint and not node2.unlockConstraint then
 				renderConnector(connector)
 			elseif checkUnlockConstraints(build, node1) and checkUnlockConstraints(build, node2) then
 				renderConnector(connector)
 			end
 		end
+		::continueConnector::
 	end
 
 	for _, subGraph in pairs(spec.subGraphs) do
@@ -1032,7 +1037,7 @@ function PassiveTreeViewClass:Draw(build, viewPort, inputEvents)
 	-- Draw the nodes using standard pairs() iteration
 	for nodeId, node in pairs(spec.nodes) do
 		-- Filtering already done in PassiveSpec.lua
-		if node and node.group then
+		if node and node.group and not (node.variantRequirement and not spec:IsNodeVariantVisible(node)) then
 			-- Determine the base and overlay images for this node based on type and state
 			local compareNode = self.compareSpec and self.compareSpec.nodes[nodeId] or nil
 
@@ -1615,6 +1620,10 @@ end
 
 function PassiveTreeViewClass:DoesNodeMatchSearchParams(node)
 	if node.type == "ClassStart" or node.type == "OnlyImage" then
+		return
+	end
+
+	if node.variantRequirement and not build.spec:IsNodeVariantVisible(node) then
 		return
 	end
 
