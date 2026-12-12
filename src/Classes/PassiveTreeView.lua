@@ -979,7 +979,7 @@ function PassiveTreeViewClass:Draw(build, viewPort, inputEvents)
 
 		-- PRJ-003: Use spec.tree.nodes directly instead of spec.nodes
 		for nodeId, node in pairs(tree.nodes) do
-			self.searchStrResults[nodeId] = #self.searchParams > 0 and self:DoesNodeMatchSearchParams(node)
+			self.searchStrResults[nodeId] = #self.searchParams > 0 and self:DoesNodeMatchSearchParams(build, node)
 		end
 	end
 
@@ -1618,7 +1618,7 @@ function PassiveTreeViewClass:Focus(x, y, viewPort, build)
 	self.zoomY = -y * scale
 end
 
-function PassiveTreeViewClass:DoesNodeMatchSearchParams(node)
+function PassiveTreeViewClass:DoesNodeMatchSearchParams(build, node)
 	if node.type == "ClassStart" or node.type == "OnlyImage" then
 		return
 	end
