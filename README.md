@@ -80,6 +80,20 @@ If you find any bugs or crashes, please report them on [Issues](https://github.c
 
 ## バージョン履歴 / Version History
 
+### v0.20.2 (2026-12-13)
+
+- 日本語入力 (IME) で入力欄がおかしくならないようにした。変換中の字を欄に下線つきで描き、候補の窓を欄の位置に出す。変換中の Enter / Backspace / Esc は欄の操作にならない
+- プルダウンの絞り込みでも日本語を打てるようにした。Backspace で日本語が壊れていたのを直した
+- 日本語の貼り付けが ? にならないようにした
+- スキル画面: 日本語版でジェム欄を開いて外をクリックか Esc で閉じると、そのジェムが消える不具合を修正
+
+---
+
+- Japanese input (IME) no longer breaks text fields. The composing text is drawn underlined in the field and the candidate window opens at the field. Enter / Backspace / Esc while composing no longer act on the field
+- Drop-down filters accept Japanese input. Backspace no longer corrupts Japanese characters there
+- Pasting Japanese text no longer turns it into ?
+- Skills tab: fixed a gem disappearing when its slot was opened and then closed by clicking outside or pressing Esc in the Japanese UI
+
 ### v0.20.1 (2026-12-12)
 
 - 上流 PathOfBuilding-PoE2 dev を c5f803d89 まで同期 (Phase 17、27 commits)
