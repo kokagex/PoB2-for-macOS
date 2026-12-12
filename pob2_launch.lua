@@ -1513,12 +1513,18 @@ end
 
 -- Load CharInput extension for text field support
 local char_input_lib
+local sync_ime = function() end
 do
     local ci_ok, ci = pcall(ffi.load, "runtime/CharInput.dylib")
     if ci_ok then
         ffi.cdef[[
             void CharInput_Init(void* glfw_window);
             int GetCharInput(void);
+            int CharInput_IMEAvailable(void);
+            void CharInput_SetTextActive(int active);
+            void CharInput_CancelComposition(void);
+            const char* CharInput_GetMarkedText(int* sel_start, int* sel_len);
+            void CharInput_SetCaretRect(int x, int y, int height);
         ]]
         -- Get GLFW window from SimpleGraphic context
         -- sg_get_context() returns SGContext*, first field is void* window
@@ -1529,6 +1535,31 @@ do
                 ci.CharInput_Init(window)
                 char_input_lib = ci
                 print("CharInput extension loaded successfully")
+                if ci.CharInput_IMEAvailable() == 1 then
+                    local sel_start, sel_len = ffi.new("int[1]"), ffi.new("int[1]")
+                    local frame_control, frame_x, frame_y, frame_h
+                    local prev_control
+                    _G.GetIMEComposition = function()
+                        local text = ffi.string(ci.CharInput_GetMarkedText(sel_start, sel_len))
+                        return text, sel_start[0], sel_len[0]
+                    end
+                    _G.SetIMECaretRect = function(control, x, y, h)
+                        frame_control, frame_x, frame_y, frame_h = control, x, y, h
+                    end
+                    sync_ime = function()
+                        if frame_control ~= prev_control then
+                            ci.CharInput_CancelComposition()
+                        end
+                        ci.CharInput_SetTextActive(frame_control and 1 or 0)
+                        if frame_control then
+                            ci.CharInput_SetCaretRect(math.floor(frame_x), math.floor(frame_y), math.ceil(frame_h))
+                        end
+                        prev_control = frame_control
+                        frame_control = nil
+                    end
+                else
+                    print("WARNING: CharInput - IME hooks not installed, composition keys reach the app")
+                end
             else
                 print("WARNING: CharInput - window handle is NULL")
             end
@@ -1560,6 +1591,7 @@ local wheel_accum = 0
 -- GetTime() is ms-normalized at the GUI boundary (see _G.GetTime wrap above), so all the
 -- timestamps below are milliseconds — matching upstream Windows PoB semantics.
 local last_cursor_x, last_cursor_y     -- nil until the first poll
+local last_composition = ""
 local g_last_activity = 0              -- ms; (re)set to GetTime() on any input
 local IDLE_GRACE = 500                 -- ms of no input before throttling down
 local SLEEP_ACTIVE = 16666            -- usleep us, ~60 FPS while interacting
@@ -1674,6 +1706,14 @@ local function poll_input_events()
         wheel_accum = wheel_accum + 1
     end
 
+    if _G.GetIMEComposition then
+        local composing = _G.GetIMEComposition()
+        if composing ~= "" or composing ~= last_composition then
+            g_last_activity = GetTime()
+        end
+        last_composition = composing
+    end
+
     -- Character input (only printable characters, filter control chars)
     if char_input_lib then
         while true do
@@ -1766,6 +1806,7 @@ while IsUserTerminated() == 0 do
         end
 
         local success, err = pcall(function() launch:OnFrame() end)
+        sync_ime()
         if not success then
             print("")
             print("=====================================")

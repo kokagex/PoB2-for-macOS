@@ -321,8 +321,10 @@ function DropDownClass:Draw(viewPort, noTooltip)
 	local selLabel = nil
 	local selDetail = nil
 	local selStrikethrough = false
-	if self:IsSearchActive() then
-		selLabel = i18n.t("items.filter.search") .. self:GetSearchTermPretty()
+	local takesIME = self.dropped and self.hasFocus
+	local imeText = takesIME and GetIMEComposition and GetIMEComposition() or ""
+	if self:IsSearchActive() or imeText ~= "" then
+		selLabel = i18n.t("items.filter.search") .. self:GetSearchTermPretty() .. "^xFFFFFF" .. imeText
 	else
 		local selItem = self.list[self.selIndex]
 		if type(selItem) == "table" then
@@ -345,6 +347,9 @@ function DropDownClass:Draw(viewPort, noTooltip)
 		DrawString(width - dx - 22, 0, "LEFT", lineHeight, "VAR", selDetail)
 	end
 	SetViewport()
+	if takesIME and SetIMECaretRect then
+		SetIMECaretRect(self, x + 2 + DrawStringWidth(lineHeight, "VAR", selLabel or ""), y + 2, lineHeight)
+	end
 
 	-- draw dropped down part with items
 	if self.dropped then

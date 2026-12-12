@@ -7,7 +7,9 @@
 -- 常に false → focus-lost 経路 (SkillsTab changeFunc: focusLost and not bufMatchesGem → deleteGem)
 -- で削除されていた。OnFocusGained は両名照合済みだったので非対称だった。
 --
--- 修正: bufMatchesGemData ヘルパーで英語名 OR 表示名を照合し、両サイトで使用。
+-- 修正: bufMatchesGemData ヘルパーで英語名 OR 表示名を照合し、UpdateGem / OnFocusGained / SyncSelection で使用。
+-- SyncSelection (CancelSelection と並べ替えの後に呼ばれる) が英語名だけで照合すると selIndex が 0 になり、
+-- 一覧の先頭のジェムと比べて削除経路に入っていた。
 --
 -- 実ソース src/Classes/GemSelectControl.lua を sandbox に load し、捕捉したクラスの
 -- UpdateGem を直接呼んで gemChangeFunc に渡る bufMatchesGem を検証する (ロジックの複製ではない)。
@@ -82,5 +84,29 @@ describe("GemSelectControl cancel does not delete a set gem (i18n)", function()
         local class = loadGemSelectClass(displayMap)
         local rec = runUpdateGem(class, GEM_EN, GEM_ID, "zzz no such gem", true, true, true)
         assert.is_false(rec.bufMatchesGem)
+    end)
+    it("ja: cancelling an existing gem that is not first in the list keeps it (SyncSelection must match the display name)", function()
+        local class = loadGemSelectClass(displayMap)
+        local OTHER_ID = "Default:FrostNexus"
+        local recorded
+        local self = setmetatable({
+            list = { OTHER_ID, GEM_ID },
+            selIndex = 2,
+            searchStr = "",
+            gems = { [OTHER_ID] = { name = "Frost Nexus" }, [GEM_ID] = { name = GEM_EN } },
+            buf = GEM_JA,
+            initialBuf = GEM_JA,
+            dropped = true,
+            BuildList = function() end,
+            ScrollSelIntoView = function() end,
+            SetText = function(s, text) s._text = text end,
+            gemChangeFunc = function(id, undo, lost, matches)
+                recorded = { gemId = id, focusLost = lost, bufMatchesGem = matches }
+            end,
+        }, { __index = class })
+        class.CancelSelection(self)
+        assert.are.equal(2, self.selIndex)
+        assert.is_true(recorded.bufMatchesGem)
+        assert.are.equal(GEM_ID:gsub("%w+:", ""), recorded.gemId)
     end)
 end)

@@ -21,7 +21,7 @@ local function gemDisplayName(gemData)
 end
 
 -- True when the edit buffer matches a gem's English name OR its localized display name.
--- selIndex resolution (OnFocusGained) and the focus-lost delete guard (UpdateGem) must agree;
+-- selIndex resolution (OnFocusGained, SyncSelection) and the focus-lost delete guard (UpdateGem) must agree;
 -- comparing only against the English name deletes a set gem on cancel under non-English locales,
 -- where the buffer holds the translated display name (translateGemName).
 local function bufMatchesGemData(buf, gemData)
@@ -481,7 +481,7 @@ end
 function GemSelectClass:SyncSelection()
 	self.selIndex = 0
 	for index, gemId in ipairs(self.list) do
-		if self.gems[gemId] and self.gems[gemId].name:lower() == self.buf:lower() then
+		if bufMatchesGemData(self.buf, self.gems[gemId]) then
 			self.selIndex = index
 			self:ScrollSelIntoView()
 			break

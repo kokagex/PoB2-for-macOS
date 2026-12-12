@@ -128,7 +128,7 @@ upstreamの有用な変更のみcherry-pick。
 |---|---|---|
 | `src/Classes/CalcsTab.lua` | 134 | ローカルが既にStatSet/BeastLibrary/MinionStatSet等を実装済み |
 | `src/Classes/PassiveTreeView.lua` | 2,221 | ローカルPoE2描画+Metal対応。showStatDifferences=false は意図的（MINIMAL mode safety） |
-| `src/Classes/GemSelectControl.lua` | 694 | ローカルi18nジェムツールチップ。reservationMapは将来検討 |
+| `src/Classes/GemSelectControl.lua` | 694 | ローカルi18nジェムツールチップ、SyncSelection の表示名照合。reservationMapは将来検討 |
 | `src/Classes/Tooltip.lua` | 417 | ローカルCJKフォント+Metal deferred描画。upstream追加はOil recipe（PoE1） |
 | `src/Classes/PassiveTree.lua` | 1,240 | ローカルPoE2専用書き換え済み |
 | `src/Classes/ItemsTab.lua` | 3,017 | ローカルPoE2アイテム対応済み |
@@ -141,8 +141,8 @@ upstreamの有用な変更のみcherry-pick。
 | `src/Classes/TradeQueryRequests.lua` | 426 | ローカルPoE2 API対応済み |
 | `src/Classes/TradeQuery.lua` | 297 | ローカルPoE2 API対応済み |
 | `src/Classes/ConfigTab.lua` | 262 | ローカルi18n+PoE2設定対応済み |
-| `src/Classes/DropDownControl.lua` | 182 | ローカルmacOSカスタマイズ（screenScale, textInputActive） |
-| `src/Classes/EditControl.lua` | 157 | ローカルmacOSカスタマイズ（IME, textInputActive） |
+| `src/Classes/DropDownControl.lua` | 182 | ローカルmacOSカスタマイズ（screenScale, textInputActive, 開いたときの検索の IME） |
+| `src/Classes/EditControl.lua` | 157 | ローカルmacOSカスタマイズ（IME の変換中の字と候補の窓の位置、弾かれる全角英数の半角化、日本語の貼り付け、textInputActive） |
 | `src/Classes/PartyTab.lua` | 140 | ローカルi18n対応済み |
 | `src/Classes/ItemSlotControl.lua` | 138 | ローカルi18n対応済み |
 | `src/Classes/ItemDBControl.lua` | 127 | ローカルi18n対応済み |

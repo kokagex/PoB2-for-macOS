@@ -31,7 +31,7 @@ build_glfw_dylib() {
     -I"$PREFIX/include" -L"$PREFIX/lib" -lglfw "$@" \
     -o "$OUT/$name" "$src"
 }
-build_glfw_dylib CharInput.dylib "$ROOT/pob2macos/char_input/char_input.c"
+build_glfw_dylib CharInput.dylib "$ROOT/pob2macos/char_input/char_input.m" -framework Cocoa -lobjc
 build_glfw_dylib libpob_poolfix.dylib "$ROOT/package/poolfix/pob_poolfix.c" -lobjc
 
 cp "$OUT/simplegraphic/libSimpleGraphic.1.0.0.dylib" "$RUNTIME/SimpleGraphic.dylib"

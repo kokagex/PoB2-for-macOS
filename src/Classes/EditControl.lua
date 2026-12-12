@@ -22,6 +22,19 @@ local function lastLine(str)
 	return str:sub(lastLineIndex, -1)
 end
 
+local function narrowIfFiltered(filterPattern, key)
+	if not key:match(filterPattern) then
+		return key
+	end
+	local cp = utf8.codepoint(key)
+	if cp == 0x3000 then
+		return " "
+	elseif cp >= 0xFF01 and cp <= 0xFF5E then
+		return string.char(cp - 0xFEE0)
+	end
+	return key
+end
+
 local function newlineCount(str)
 	local count = 0
 	local lastLineIndex = 1
@@ -339,8 +352,21 @@ function EditClass:Draw(viewPort, noTooltip)
 		self.lastUndoState.caret = self.caret
 		self:ScrollCaretIntoView()
 	end
+	local viewX, viewY = textX, textY
 	textX = -self.controls.scrollBarH.offset
 	textY = -self.controls.scrollBarV.offset
+	local imeText, imeSelStart, imeSelLen = "", 0, 0
+	if GetIMEComposition then
+		imeText, imeSelStart, imeSelLen = GetIMEComposition()
+	end
+	local realBuf, realCaret, realSel = self.buf, self.caret, self.sel
+	local imeStart
+	if imeText ~= "" then
+		imeStart = m_min(realCaret, realSel or realCaret)
+		self.buf = realBuf:sub(1, imeStart - 1) .. imeText .. realBuf:sub(m_max(realCaret, realSel or realCaret))
+		self.caret = imeStart + imeSelStart
+		self.sel = nil
+	end
 	if self.lineHeight then
 		local left = m_min(self.caret, self.sel or self.caret)
 		local right = m_max(self.caret, self.sel or self.caret)
@@ -446,6 +472,25 @@ function EditClass:Draw(viewPort, noTooltip)
 			SetDrawColor(1, 1, 1, 1)
 			DrawImage(nil, textX, textY, caretWidth, textHeight)
 		end
+	end
+	local function shownWidth(str)
+		return DrawStringWidth(textHeight, self.font, self.protected and string.rep(protected_replace, #str) or str)
+	end
+	local pre = self.buf:sub(1, (imeStart or self.caret) - 1)
+	local lineX = shownWidth(lastLine(pre)) - self.controls.scrollBarH.offset
+	local lineY = newlineCount(pre) * textHeight - self.controls.scrollBarV.offset
+	local imeCaretX = lineX
+	if imeStart then
+		SetDrawColor(1, 1, 1)
+		DrawImage(nil, lineX, lineY + textHeight - 1, shownWidth(imeText), 1)
+		imeCaretX = lineX + shownWidth(imeText:sub(1, imeSelStart))
+		if imeSelLen > 0 then
+			DrawImage(nil, imeCaretX, lineY + textHeight - 2, shownWidth(imeText:sub(imeSelStart + 1, imeSelStart + imeSelLen)), 2)
+		end
+		self.buf, self.caret, self.sel = realBuf, realCaret, realSel
+	end
+	if SetIMECaretRect then
+		SetIMECaretRect(self, viewX + imeCaretX, viewY + lineY, textHeight)
 	end
 	SetViewport()
 	self:DrawControls(viewPort, noTooltip and self)
@@ -575,7 +620,11 @@ function EditClass:OnKeyDown(key, doubleClick)
 			if self.pasteFilter then
 				text = self.pasteFilter(text)
 			end
-			text = text:gsub("[\128-\255]","?")
+			if main.unicode then
+				text = text:gsub(utf8.charpattern, function(c) return narrowIfFiltered(self.filterPattern, c) end)
+			else
+				text = text:gsub("[\128-\255]","?")
+			end
 			if self.sel and self.sel ~= self.caret then
 				self:ReplaceSel(text)
 			else
@@ -779,6 +828,7 @@ function EditClass:OnChar(key)
 	_edit_debug(string.format("EDITCONTROL:OnChar key='%s' buf_before='%s' caret=%s sel=%s hasFocus=%s",
 		tostring(key), tostring(self.buf), tostring(self.caret), tostring(self.sel), tostring(self.hasFocus)))
 	if key ~= '\b' then
+		key = narrowIfFiltered(self.filterPattern, key)
 		if self.sel and self.sel ~= self.caret then
 			self:ReplaceSel(key)
 		else

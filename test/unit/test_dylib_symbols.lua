@@ -7,11 +7,17 @@
 require("test_helpers")
 
 -- pob2_launch.lua の ffi.cdef ブロックから関数宣言名を抽出
-local function cdefFunctions()
+local function cdefFunctions(marker)
     local f = assert(io.open("pob2_launch.lua", "r"))
     local src = f:read("*a")
     f:close()
-    local block = src:match("ffi%.cdef%[%[(.-)%]%]")
+    local block
+    for candidate in src:gmatch("ffi%.cdef%[%[(.-)%]%]") do
+        if not marker or candidate:find(marker, 1, true) then
+            block = candidate
+            break
+        end
+    end
     assert(block, "ffi.cdef block not found in pob2_launch.lua")
     local names = {}
     -- 戻り値型 + 名前 + ( を関数宣言とみなす (コメント行は除外)
@@ -23,14 +29,13 @@ local function cdefFunctions()
             end
         end
     end
-    assert(#names > 10, "cdef parser extracted too few functions: " .. #names)
     return names
 end
 
 -- dylib の export シンボル一覧 (macOS は先頭にアンダースコアが付く)
-local function dylibExports()
+local function dylibExports(path)
     local exports = {}
-    local p = assert(io.popen("nm -gU runtime/SimpleGraphic.dylib 2>/dev/null"))
+    local p = assert(io.popen("nm -gU " .. path .. " 2>/dev/null"))
     for line in p:lines() do
         local sym = line:match("%s+T%s+_([%w_]+)$")
         if sym then
@@ -56,9 +61,10 @@ local GUARDED_OPTIONAL = {
 }
 
 describe("ffi.cdef vs SimpleGraphic.dylib symbol parity", function()
-    local exports = dylibExports()
+    local exports = dylibExports("runtime/SimpleGraphic.dylib")
 
     it("reads dylib export table", function()
+        assert.is_true(#cdefFunctions() > 10, "cdef parser extracted too few functions")
         assert.is_true(exports["ConPrintf"] or false,
             "nm failed to read exports (ConPrintf not found)")
     end)
@@ -86,5 +92,21 @@ describe("ffi.cdef vs SimpleGraphic.dylib symbol parity", function()
         assert.are.equal(0, #nowPresent,
             "these symbols are now exported — re-enable the feature and prune GUARDED_OPTIONAL:\n  "
             .. table.concat(nowPresent, "\n  "))
+    end)
+end)
+
+describe("ffi.cdef vs CharInput.dylib symbol parity (a stale runtime/CharInput.dylib aborts startup)", function()
+    it("exports every CharInput function the launcher declares", function()
+        local exports = dylibExports("runtime/CharInput.dylib")
+        local names = cdefFunctions("CharInput_Init")
+        local missing = {}
+        for _, name in ipairs(names) do
+            if not exports[name] then
+                missing[#missing + 1] = name
+            end
+        end
+        assert.is_true(#names >= 2, "CharInput cdef block not parsed")
+        assert.are.equal(0, #missing,
+            "rebuild runtime/CharInput.dylib (scripts/universal/own.sh):\n  " .. table.concat(missing, "\n  "))
     end)
 end)

@@ -6,6 +6,7 @@
 
 ---@class SearchHost
 local SearchHostClass = newClass("SearchHost")
+local utf8 = require('lua-utf8')
 
 function SearchHostClass:SearchHost(listAccessor, valueAccessor, ignoreOrder)
 	self.searchListAccessor = listAccessor
@@ -114,7 +115,7 @@ function SearchHostClass:OnSearchKeyDown(key)
 		self:ResetSearch()
 		return self
 	elseif self:IsSearchActive() and key == "BACK" then
-		self.searchTerm = self.searchTerm:sub(1, -2)
+		self.searchTerm = self.searchTerm:sub(1, utf8.offset(self.searchTerm, -1) - 1)
 		self:UpdateSearch()
 		return self
 	end
