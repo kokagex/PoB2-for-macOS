@@ -152,6 +152,7 @@ upstreamの有用な変更のみcherry-pick。
 | `src/Classes/ControlHost.lua` | 97 | ローカルmacOSカスタマイズ |
 | `src/Classes/ItemListControl.lua` | 93 | ローカルi18n対応済み |
 | `src/Classes/PoEAPI.lua` | LOCAL_ONLY | macOS OAuth専用（upstream非対応） |
+| `src/Modules/BuriedBladeRate.lua` | LOCAL_ONLY | 埋もれた刃の当たる速さ (Charged Blades は `blade_pillar_beam_frequency_ms` / 刃の数、Eruption は Duration / 刃の数)。外すときはこのファイルと `CalcOffence.lua` の `buriedBladeRate` の 2 行と `test/headless/test_buried_blade_rate.lua` を消す。上流の取りこみで CalcOffence を 3-way するときは 2 行を残す |
 | 小差分22ファイル（diff < 50行） | — | ローカルi18n/macOSカスタマイズのみ |
 | 同一23ファイル（diff = 0） | — | 変更なし |
 

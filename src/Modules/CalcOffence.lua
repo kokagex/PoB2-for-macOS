@@ -5,6 +5,7 @@
 --
 ---@class Calcs
 local calcs = require("Modules.CalcBase")
+local buriedBladeRate = require("Modules.BuriedBladeRate")
 
 local pairs = pairs
 local ipairs = ipairs
@@ -2676,6 +2677,8 @@ function calcs.offence(env, actor, activeSkill)
 		activeSkill.conversionTable[damageType].mult = 1 - m_min(convertedTotal / 100, 1)
 
 	end
+
+	buriedBladeRate(env, activeSkill, output)
 
 	-- Configure damage passes
 	local passList = { }
