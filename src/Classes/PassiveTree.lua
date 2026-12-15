@@ -58,6 +58,7 @@ local PassiveTreeClass = newClass("PassiveTree")
 
 function PassiveTreeClass:PassiveTree(treeVersion)
 	self.treeVersion = treeVersion
+	self.openSpecs = setmetatable({ }, { __mode = "k" })
 	self.scaleImage = 1 -- 0.3835
 
 	-- Validate treeVersion to prevent nil indexing
@@ -1119,94 +1120,72 @@ function PassiveTreeClass:GetNodeTargetSize(node)
 	end
 end
 
-function PassiveTreeClass:ApplyDisplayTranslations()
+function PassiveTreeClass:TranslateNodeDisplay(node)
+	node.dn_display = nil
+	node.sd_display = nil
 	local i18n = _G.i18n
-	if not i18n then return end
-	local locale = i18n.getLocale and i18n.getLocale() or "en"
-	if locale == "en" then
-		-- English: clear any display translations
-		for _, node in pairs(self.nodes) do
-			node.dn_display = nil
-			node.sd_display = nil
-		end
-		-- Also clear spec.nodes copies
-		if main and main.build and main.build.spec then
-			for _, node in pairs(main.build.spec.nodes) do
-				node.dn_display = nil
-				node.sd_display = nil
-			end
-		end
-		return
+	if not i18n or (i18n.getLocale and i18n.getLocale() or "en") == "en" then return end
+	if node.dn then
+		node.dn_display = i18n.lookup("passiveNames", node.dn:match("^(.-)%s*$"))
 	end
-	local nameCount = 0
-	local statCount = 0
-	for id, node in pairs(self.nodes) do
-		-- Node name: lookup via i18n passiveNames auxiliary file (trim trailing whitespace)
-		if node.dn then
-			local dnKey = node.dn:match("^(.-)%s*$")
-			local translated = i18n.lookup("passiveNames", dnKey)
-			if translated then
-				node.dn_display = translated
-				nameCount = nameCount + 1
-			end
-		end
-		-- Stat lines: translate via i18n.translateModLine (templatized dictionaries)
-		if node.sd then
-			local translatedLines = {}
-			local hasAny = false
-			local skip = {}
-			for i, line in ipairs(node.sd) do
-				local variantName = node.mods and node.mods[i] and node.mods[i].isVariantName and i18n.lookup("passiveNames", line)
-				if variantName then
-					translatedLines[i] = variantName
-					hasAny = true
-				elseif not skip[i] then
-					local tl = i18n.translateModLine(line)
-					if tl ~= line then
-						translatedLines[i] = tl
+	if not node.sd then return end
+	local translatedLines = {}
+	local hasAny = false
+	local skip = {}
+	for i, line in ipairs(node.sd) do
+		local variantName = node.mods and node.mods[i] and node.mods[i].isVariantName and i18n.lookup("passiveNames", line)
+		if variantName then
+			translatedLines[i] = variantName
+			hasAny = true
+		elseif not skip[i] then
+			local tl = i18n.translateModLine(line)
+			if tl ~= line then
+				translatedLines[i] = tl
+				hasAny = true
+			else
+				-- Some tree stats span multiple sd lines but are one translation template with embedded newlines
+				local combined = line
+				local found = false
+				for j = i + 1, math.min(i + 3, #node.sd) do
+					combined = combined .. "\n" .. node.sd[j]
+					local tlc = i18n.translateModLine(combined)
+					if tlc ~= combined then
+						translatedLines[i] = tlc
+						for k = i + 1, j do
+							skip[k] = true
+							translatedLines[k] = " "
+						end
 						hasAny = true
-					else
-						-- Some tree stats span multiple lines in game data but are stored
-						-- as a single translation template with embedded newlines.
-						-- Try combining with next line(s) to match these templates.
-						local combined = line
-						local found = false
-						for j = i + 1, math.min(i + 3, #node.sd) do
-							combined = combined .. "\n" .. node.sd[j]
-							local tlc = i18n.translateModLine(combined)
-							if tlc ~= combined then
-								translatedLines[i] = tlc
-								for k = i + 1, j do
-									skip[k] = true
-									translatedLines[k] = " "
-								end
-								hasAny = true
-								found = true
-								break
-							end
-						end
-						if not found then
-							translatedLines[i] = line
-						end
+						found = true
+						break
 					end
 				end
-			end
-			if hasAny then
-				node.sd_display = translatedLines
-				statCount = statCount + 1
+				if not found then
+					translatedLines[i] = line
+				end
 			end
 		end
 	end
-	-- Propagate dn_display and sd_display to spec.nodes (which are copies of tree.nodes)
-	if main and main.build and main.build.spec then
-		for id, specNode in pairs(main.build.spec.nodes) do
-			local treeNode = self.nodes[id]
-			if treeNode then
-				specNode.dn_display = treeNode.dn_display
-				specNode.sd_display = treeNode.sd_display
+	if hasAny then
+		node.sd_display = translatedLines
+	end
+end
+
+function PassiveTreeClass:ApplyDisplayTranslations()
+	local nameCount = 0
+	local statCount = 0
+	for _, node in pairs(self.nodes) do
+		self:TranslateNodeDisplay(node)
+		if node.dn_display then nameCount = nameCount + 1 end
+		if node.sd_display then statCount = statCount + 1 end
+	end
+	for spec in pairs(self.openSpecs) do
+		if spec.tree == self then
+			for _, node in pairs(spec.nodes) do
+				self:TranslateNodeDisplay(node)
 			end
 		end
 	end
 	ConPrintf("i18n: Applied %s name translations, %s stat translations for locale '%s'",
-		tostring(nameCount), tostring(statCount), tostring(locale))
+		tostring(nameCount), tostring(statCount), tostring(_G.i18n and _G.i18n.getLocale and _G.i18n.getLocale() or "en"))
 end

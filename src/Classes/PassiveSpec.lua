@@ -60,6 +60,7 @@ end
 function PassiveSpecClass:Init(treeVersion, convert)
 	self.treeVersion = treeVersion
 	self.tree = main:LoadTree(treeVersion)
+	self.tree.openSpecs[self] = true
 	self.ignoredNodes = { }
 	self.ignoreAllocatingSubgraph = false
 
@@ -2401,10 +2402,9 @@ function PassiveSpecClass:ReplaceNode(old, newNode)
 		return 1
 	end
 	old.dn = newNode.dn
-	old.dn_display = i18n.lookup("passiveNames", newNode.dn:match("^(.-)%s*$"))
 	old.sd = newNode.sd
-	old.sd_display = rawget(newNode, "sd_display")
 	old.mods = newNode.mods
+	self.tree:TranslateNodeDisplay(old)
 	old.modKey = newNode.modKey
 	if _G.MINIMAL_PASSIVE_TEST then
 		old.modList = old.modList or newNode.modList or getMinimalModList()
