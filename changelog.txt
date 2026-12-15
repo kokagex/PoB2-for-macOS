@@ -1,3 +1,14 @@
+VERSION[0.21.3][2026/12/16]
+
+--- 埋もれた刃の DPS / Buried Blade DPS ---
+* 計算: 埋もれた刃 (Buried Blade) を主スキルに選ぶと、剣を振る速さではなく刃の速さで DPS を出すようにした。刃が出る時の 1 回 (Eruption) は「刃の数 ÷ 効果時間」回/秒、チャージした刃の雷 (Charged Blades) は「刃の数 ÷ 0.8 秒」回/秒
+* 刃の数は設定タブの「# of Buried Blades in your Presence」に入れる (入れないと 1 本)
+* ※ zip の再ダウンロード(再インストール)が必要です
+
+* Calc: Buried Blade now uses its own hit rate instead of the weapon's attack rate. Eruption hits "blades / duration" times per second and Charged Blades zap "blades / 0.8 s" times per second
+* Enter the blade count in "# of Buried Blades in your Presence" on the Configuration tab (1 if empty)
+* Note: a fresh zip download (reinstall) is required.
+
 VERSION[0.21.2][2026/12/15]
 
 --- 取りこみとトレードのログイン / Import and trade login ---

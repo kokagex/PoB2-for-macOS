@@ -80,6 +80,14 @@ If you find any bugs or crashes, please report them on [Issues](https://github.c
 
 ## バージョン履歴 / Version History
 
+### v0.21.3 (2026-12-16)
+
+- 計算: 埋もれた刃 (Buried Blade) を主スキルに選ぶと、剣を振る速さではなく刃の速さで DPS を出すようにした。刃が出る時の 1 回 (Eruption) は「刃の数 ÷ 効果時間」回/秒、チャージした刃の雷 (Charged Blades) は「刃の数 ÷ 0.8 秒」回/秒。刃の数は設定タブの「# of Buried Blades in your Presence」に入れる (入れないと 1 本)
+
+---
+
+- Calc: Buried Blade now uses its own hit rate instead of the weapon's attack rate. Eruption hits "blades / duration" times per second and Charged Blades zap "blades / 0.8 s" times per second. Enter the blade count in "# of Buried Blades in your Presence" on the Configuration tab (1 if empty)
+
 ### v0.21.2 (2026-12-15)
 
 - 取りこみ: Import タブで「Authorize with Path of Exile」を押すと `ImportTab.lua:69: attempt to index field 'api'` のエラーで止まっていた不具合を修正 (v0.9.0 から)
