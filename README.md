@@ -80,6 +80,22 @@ If you find any bugs or crashes, please report them on [Issues](https://github.c
 
 ## バージョン履歴 / Version History
 
+### v0.21.0 (2026-12-15)
+
+- 上流 PathOfBuilding-PoE2 dev を Release 0.26.0 (3d6df1a66) まで同期 (Phase 18、31 commits)
+- Darkness が Nightguard (ナイトガード) に。選べるノードの説明窓に選択肢が出る。罠の土台、1.0 の Brutality、Knight と Master at Arms の言い回しほか
+- 日本語: 選択肢の名前 27、付くスキル 21、ノードの行、罠の土台 14、設定とサイドバーのナイトガードほかを訳した
+- ツリー: 日本語版で選べるノードの選択肢に切り替えると、説明窓の題名と行が元のノードの訳のままだった不具合を修正
+- 保存した 0.4 / 0.5 のビルドは、上流が 0_5 のツリーを本来の 0.5 の中身に戻したため、取ったノードが元に戻る (v0.20.1 で減った分)
+
+---
+
+- Synced upstream PathOfBuilding-PoE2 dev through Release 0.26.0 (3d6df1a66; Phase 18, 31 commits)
+- Darkness is now Nightguard. Variant nodes list their options in the tooltip. Trap bases, 1.0 Brutality, Knight and Master at Arms wording and more
+- Japanese: translated 27 option names, 21 granted skills, node lines, 14 trap bases, and the Nightguard labels in Config and the sidebar
+- Tree: fixed the tooltip keeping the original node's Japanese title and lines after switching a variant node's option
+- Saved 0.4 / 0.5 builds get their allocated nodes back, because upstream restored the 0_5 tree to the real 0.5 data (the loss came in v0.20.1)
+
 ### v0.20.2 (2026-12-13)
 
 - 日本語入力 (IME) で入力欄がおかしくならないようにした。変換中の字を欄に下線つきで描き、候補の窓を欄の位置に出す。変換中の Enter / Backspace / Esc は欄の操作にならない
