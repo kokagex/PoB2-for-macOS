@@ -62,11 +62,17 @@ function ImportTabClass:ImportTab(build)
 
 	-- Stage: Authenticate
 	self.controls.authenticateButton = new("ButtonControl"):ButtonControl({ "TOPLEFT", self.controls.characterImportAnchor, "TOPLEFT" }, { 0, 0, 200, 16 }, "^7Authorize with Path of Exile", function()
-		if self.charImportMode == "AUTHWAIT" then
-			self.api:CancelAuth()
-			self.charImportMode = "AUTHENTICATION"
-		end
-		local ok, errMsg = self.api:FetchAuthToken()
+		local ok, errMsg = main.api:FetchAuthToken(function(authOk, authErr)
+			if authOk then
+				self.charImportMode = "GETACCOUNTNAME"
+				self.charImportStatus = "Authenticated"
+				self:SaveApiSettings()
+				self:DownloadCharacterList()
+			else
+				self.charImportMode = "AUTHENTICATION"
+				self.charImportStatus = colorCodes.WARNING.."Auth failed: "..tostring(authErr)
+			end
+		end)
 		if ok then
 			self.charImportMode = "AUTHWAIT"
 			self.charImportStatus = "Waiting for browser authorization..."
@@ -598,19 +604,6 @@ function ImportTabClass:Draw(viewPort, inputEvents)
 	self.height = viewPort.height
 
 	self:ProcessControlsInput(inputEvents, viewPort)
-
-	if self.charImportMode == "AUTHWAIT" then
-		local ok, errMsg = self.api:PollAuth()
-		if ok == true then
-			self.charImportMode = "GETACCOUNTNAME"
-			self.charImportStatus = "Authenticated"
-			self:SaveApiSettings()
-			self:DownloadCharacterList()
-		elseif ok == false then
-			self.charImportMode = "AUTHENTICATION"
-			self.charImportStatus = colorCodes.WARNING.."Auth failed: "..tostring(errMsg)
-		end
-	end
 
 	main:DrawBackground(viewPort)
 

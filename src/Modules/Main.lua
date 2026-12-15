@@ -447,6 +447,10 @@ function main:OnFrame()
 		self.newModeChangeToTree = false
 	end
 
+	if self.api and self.api.authCallback then
+		self.api:PollAuth()
+	end
+
 	-- Auto-transition from LIST to BUILD mode on startup
 	if self.autoStartBuild and self.mode == "LIST" then
 		self.autoStartBuild = false

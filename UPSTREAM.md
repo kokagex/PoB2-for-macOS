@@ -365,7 +365,7 @@ CLEAN fast-forward 11 files (ローカル変更ゼロ):
 |---|---|
 | `src/Classes/PassiveSpec.lua` | weapon set alloc + node color (#1904), crash on old builds (#1925), pathRoot + CanPathThroughAllocMode 取り込み (path 関数結果使用に統一)、PRJ-003 pathDist nil-safety + MINIMAL_PASSIVE_TEST (12 件) 温存 |
 | `src/Classes/SkillsTab.lua` | fractional DPS (#1916), item-granted skill socket limit (#1883)、i18n.t (71 件) 温存 |
-| `src/Classes/PoEAPI.lua` | **上流の callback 方式 OAuth は不採用** (LaunchSubScript 方式は ローカル macOS BeginAuth/secure_random_bytes/LaunchServer.lua dofile 実装と互換性なし)。HEAD と完全一致状態で commit にも含まれない (ImportTab と OAuth 方式統一) |
+| `src/Classes/PoEAPI.lua` | 上流の LaunchSubScript 方式 OAuth は不採用 (ローカル macOS BeginAuth/secure_random_bytes/LaunchServer.lua dofile 実装と互換性なし)。v0.21.2 から `FetchAuthToken(callback)` の callback だけ受け、`main:OnFrame` が `PollAuth` を回して呼ぶ (ImportTab と TradeQuery が共用) |
 
 #### Phase 9 へ分離
 

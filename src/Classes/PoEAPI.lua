@@ -265,9 +265,7 @@ function PoEAPIClass:CompleteAuth(code, state, callback)
 end
 
 function PoEAPIClass:FetchAuthToken(callback)
-	if self.authServer then
-		return nil, "Auth already in progress"
-	end
+	self:CancelAuth()
 	local ok, mod = pcall(dofile, "LaunchServer.lua")
 	if not ok or type(mod) ~= "table" then
 		return nil, "Failed to load LaunchServer"
@@ -283,10 +281,11 @@ function PoEAPIClass:FetchAuthToken(callback)
 	self.authServer = server
 	self.authServerModule = mod
 	self.authDeadline = os.time() + 120
+	self.authCallback = callback
 	return true
 end
 
-function PoEAPIClass:PollAuth()
+local function pollAuth(self)
 	if not self.authServer or not self.authServerModule then
 		return nil
 	end
@@ -331,6 +330,16 @@ function PoEAPIClass:PollAuth()
 	return true
 end
 
+function PoEAPIClass:PollAuth()
+	local ok, errMsg = pollAuth(self)
+	local callback = self.authCallback
+	if ok ~= nil and callback then
+		self.authCallback = nil
+		callback(ok, errMsg)
+	end
+	return ok, errMsg
+end
+
 function PoEAPIClass:CancelAuth()
 	if self.authServer and self.authServerModule then
 		self.authServerModule.Finish(self.authServer, false, "Cancelled")
@@ -338,6 +347,11 @@ function PoEAPIClass:CancelAuth()
 	self.authServer = nil
 	self.authServerModule = nil
 	self.authDeadline = nil
+	local callback = self.authCallback
+	self.authCallback = nil
+	if callback then
+		callback(false, "Cancelled")
+	end
 	return true
 end
 
