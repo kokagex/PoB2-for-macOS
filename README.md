@@ -80,6 +80,16 @@ If you find any bugs or crashes, please report them on [Issues](https://github.c
 
 ## バージョン履歴 / Version History
 
+### v0.21.2 (2026-12-15)
+
+- 取りこみ: Import タブで「Authorize with Path of Exile」を押すと `ImportTab.lua:69: attempt to index field 'api'` のエラーで止まっていた不具合を修正 (v0.9.0 から)
+- トレード: 「Login」を押したあと認証が終わらず、そのあと Import タブの認証も「Auth already in progress」で断られていた不具合を修正
+
+---
+
+- Import: fixed the `ImportTab.lua:69: attempt to index field 'api'` error when pressing "Authorize with Path of Exile" in the Import tab (present since v0.9.0)
+- Trade: fixed the trade "Login" never finishing, which also made the Import tab sign-in fail with "Auth already in progress"
+
 ### v0.21.1 (2026-12-15)
 
 - ツリー: ビルドを開いたまま言語を英語から日本語に変えても、ノードの名前と効果が英語のまま残っていた不具合を修正。比べるタブで読み込んだビルドも同じように直した。日本語から英語に戻したときも、すぐ英語になる

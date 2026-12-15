@@ -1,3 +1,14 @@
+VERSION[0.21.2][2026/12/15]
+
+--- 取りこみとトレードのログイン / Import and trade login ---
+* 取りこみ: Import タブで「Authorize with Path of Exile」を押すと ImportTab.lua:69: attempt to index field 'api' のエラーで止まっていた不具合を修正 (v0.9.0 から)
+* トレード: 「Login」を押したあと認証が終わらず、そのあと Import タブの認証も「Auth already in progress」で断られていた不具合を修正
+* ※ zip の再ダウンロード(再インストール)が必要です
+
+* Import: fixed the ImportTab.lua:69: attempt to index field 'api' error when pressing "Authorize with Path of Exile" in the Import tab (present since v0.9.0)
+* Trade: fixed the trade "Login" never finishing, which also made the Import tab sign-in fail with "Auth already in progress"
+* Note: a fresh zip download (reinstall) is required.
+
 VERSION[0.21.1][2026/12/15]
 
 --- 言語の切り替え / Language switching ---
