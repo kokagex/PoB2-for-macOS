@@ -962,12 +962,11 @@ function PassiveTreeViewClass:Draw(build, viewPort, inputEvents)
 
 		local function prepSearch(search)
 			search = search:lower()
-			--gsub("([%[%]%%])", "%%%1")
 			local searchWords = {}
-			for matchstring, v in search:gmatch('"([^"]*)"') do
-				searchWords[#searchWords+1] = matchstring
-				search = search:gsub('"'..matchstring:gsub("([%(%)])", "%%%1")..'"', "")
-			end
+			search = search:gsub('"([^"]*)"', function(phrase)
+				searchWords[#searchWords+1] = phrase
+				return " "
+			end)
 			for matchstring, v in search:gmatch("(%S*)") do
 				if matchstring:match("%S") ~= nil then
 					searchWords[#searchWords+1] = matchstring
@@ -1864,9 +1863,20 @@ function PassiveTreeViewClass:AddNodeTooltip(tooltip, node, build, incSmallPassi
 		tooltip:AddSeparator(14)
 	end
 
+	local showedVariantHeader = false
 	local function addModInfoToTooltip(node, i, line, localIncEffect)
 		local nodeMod = node.mods and node.mods[i]
-		if nodeMod then
+		if nodeMod and nodeMod.isVariantName then
+			tooltip:AddSeparator(14)
+			if not showedVariantHeader then
+				tooltip:AddLine(14, "^7Available node options are:")
+				tooltip:AddLine(6, "")
+				showedVariantHeader = true
+			end
+			if line ~= node.dn then
+				tooltip:AddLine(fontSizeBig, "^xF8E6CA" .. line, "FONTIN")
+			end
+		elseif nodeMod then
 			if launch.devModeAlt and nodeMod.list then
 				-- Modifier debugging info
 				local modStr

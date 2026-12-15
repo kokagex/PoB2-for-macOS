@@ -355,6 +355,11 @@ skills["SupportAcrimonyPlayer"] = {
 			label = "Acrimony",
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "gem_stat_descriptions",
+			statMap = {
+				["support_acrimony_damage_over_time_+%_final"] = {
+					mod("Damage", "MORE", nil, ModFlag.Dot),
+				},
+			},
 			baseFlags = {
 			},
 			constantStats = {
@@ -639,11 +644,6 @@ skills["SupportAstralProjectionPlayer"] = {
 			label = "Astral Projection",
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "gem_stat_descriptions",
-			statMap = {
-				["support_astral_projection_aoe_+%_final"] = {
-					mod("AreaOfEffect", "MORE", nil),
-				},
-			},
 			baseFlags = {
 			},
 			stats = {
@@ -675,11 +675,6 @@ skills["SupportAtzirisAllurePlayer"] = {
 			label = "Atziri's Allure",
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "gem_stat_descriptions",
-			statMap = {
-				["support_atziri_curse_effect_+%_final"] = {
-					mod("CurseEffect", "MORE", nil),
-				},
-			},
 			baseFlags = {
 			},
 			stats = {
@@ -870,9 +865,6 @@ skills["SupportBitingFrostPlayer"] = {
 				["support_active_skill_consume_enemy_freeze_to_gain_damage_+%_final"] = {
 					mod("Damage", "MORE", nil, 0, 0, { type = "ActorCondition", actor = "enemy", var = "Frozen" }),
 				},
-				["support_biting_frost_damage_+%_final_vs_frozen_unique_enemies"] = {
-					mod("Damage", "MORE", nil, 0, 0, { type = "ActorCondition", actor = "enemy", var = "Frozen" }, { type = "ActorCondition", actor = "enemy", var = "Unique" }),
-				},
 			},
 			baseFlags = {
 			},
@@ -908,9 +900,6 @@ skills["SupportBitingFrostPlayerTwo"] = {
 			statMap = {
 				["support_active_skill_consume_enemy_freeze_to_gain_damage_+%_final"] = {
 					mod("Damage", "MORE", nil, 0, 0, { type = "ActorCondition", actor = "enemy", var = "Frozen" }),
-				},
-				["support_biting_frost_damage_+%_final_vs_frozen_unique_enemies"] = {
-					mod("Damage", "MORE", nil, 0, 0, { type = "ActorCondition", actor = "enemy", var = "Frozen" }, { type = "ActorCondition", actor = "enemy", var = "Unique" }),
 				},
 			},
 			baseFlags = {
@@ -1016,9 +1005,16 @@ skills["TriggeredBoneShrapnelPlayer"] = {
 			label = "Bone Shrapnel Explosion",
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "triggered_bone_shrapnel",
+-- 1.0 removed the life percentage stat, and it doesn't seem to exist elsewhere.
+-- Do replace this if it returns later
 			baseFlags = {
 				hit = true,
+				spell = true,
 				area = true,
+			},
+			baseMods = {
+				skill("explodeCorpse", true),
+				skill("corpseExplosionLifeMultiplier", 0.25),
 			},
 			constantStats = {
 				{ "active_skill_base_area_of_effect_radius", 20 },
@@ -1698,34 +1694,6 @@ skills["TriggeredCatalysingDischargePlayer"] = {
 		},
 	}
 }
-skills["SupportCatharsisPlayer"] = {
-	name = "Catharsis",
-	description = "Disabled, does nothing.",
-	color = 3,
-	support = true,
-	requireSkillTypes = { },
-	addSkillTypes = { SkillType.HasUsageCondition, SkillType.SupportedByCleanse, },
-	excludeSkillTypes = { SkillType.HasUsageCondition, SkillType.SupportedByCleanse, SkillType.NOT, SkillType.AND, SkillType.UsedByProxy, SkillType.Triggered, SkillType.Persistent, SkillType.CannotHaveUsageCondition, },
-	gemFamily = { "Catharsis",},
-	ignoreMinionTypes = true,
-	levels = {
-		[1] = { levelRequirement = 0, },
-	},
-	statSets = {
-		[1] = {
-			label = "Catharsis",
-			incrementalEffectiveness = 0.054999999701977,
-			statDescriptionScope = "gem_stat_descriptions",
-			baseFlags = {
-			},
-			stats = {
-			},
-			levels = {
-				[1] = { actorLevel = 1, },
-			},
-		},
-	}
-}
 skills["SupportAddedChaosDamagePlayer"] = {
 	name = "Chaos Attunement",
 	description = "Supports any Skill that Hits, causing it to Gain Chaos damage but cost more Mana.",
@@ -1744,14 +1712,6 @@ skills["SupportAddedChaosDamagePlayer"] = {
 			baseEffectiveness = 0,
 			incrementalEffectiveness = 0.092720001935959,
 			statDescriptionScope = "gem_stat_descriptions",
-			statMap = {
-				["support_chaos_support_non_chaos_damage_+%_final"] = {
-					mod("ColdDamage", "MORE", nil),
-					mod("LightningDamage", "MORE", nil),
-					mod("FireDamage", "MORE", nil),
-					mod("PhysicalDamage", "MORE", nil),
-				},
-			},
 			baseFlags = {
 			},
 			constantStats = {
@@ -2552,6 +2512,7 @@ skills["TriggeredCreepingChillPlayer"] = {
 			damageIncrementalEffectiveness = 0.010599999688566,
 			statDescriptionScope = "triggered_creeping_chill",
 			baseFlags = {
+				duration = true,
 			},
 			constantStats = {
 				{ "active_skill_base_area_of_effect_radius", 12 },
@@ -2656,8 +2617,8 @@ skills["SupportCrescendoPlayerTwo"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "gem_stat_descriptions",
 			statMap = {
-				["support_crescendo_non_final_strike_attack_speed_+%_final"] = {
-					mod("Speed", "MORE", nil, ModFlag.Attack, 0, { type = "Condition", var = "FinalStrike", neg = true})
+				["support_crescendo_non_final_strike_attack_speed_+%"] = {
+					mod("Speed", "INC", nil, ModFlag.Attack, 0, { type = "Condition", var = "FinalStrike", neg = true})
 				},
 			},
 			baseFlags = {
@@ -2854,16 +2815,7 @@ skills["SupportDecayingHexPlayer"] = {
 			label = "Decaying Hex",
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "gem_stat_descriptions",
-			statMap = {
-				["support_decaying_hex_base_chaos_damage_per_minute_as_%_of_intelligence_for_8_seconds"] = {
-					skill("decay", nil, { type = "PercentStat", stat = "Int", percent = 1 }),
-					div = 60,
-				},
-			},
 			baseFlags = {
-			},
-			baseMods = {
-				mod("Multiplier:ChaosDebuff", "BASE", 1, 0, 0, { type = "GlobalEffect", effectType = "Debuff", effectName = "Decaying Hex" }),
 			},
 			stats = {
 				"curse_triggers_decaying_hex",
@@ -2935,6 +2887,9 @@ skills["TriggeredDecayingHexPlayer"] = {
 			damageIncrementalEffectiveness = 0.010599999688566,
 			statDescriptionScope = "triggered_decaying_hex",
 			baseFlags = {
+			},
+			baseMods = {
+				mod("Multiplier:ChaosDebuff", "BASE", 1, 0, 0, { type = "GlobalEffect", effectType = "Debuff", effectName = "Decaying Hex" }),
 			},
 			constantStats = {
 				{ "base_skill_effect_duration", 8000 },
@@ -3037,11 +2992,10 @@ skills["SupportDerangePlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "gem_stat_descriptions",
 			statMap = {
-				["support_shield_sacrifice_damage_over_time_+%_final_per_100_intelligence"] = {
-					mod("Damage", "MORE", nil, ModFlag.Dot, 0, { type = "PerStat", stat = "Int", div = 100 }),
+				["support_derange_damage_over_time_+%_final"] = {
+					mod("Damage", "MORE", nil, ModFlag.Dot),
 				},
 			},
-
 			baseFlags = {
 			},
 			constantStats = {
@@ -3211,7 +3165,6 @@ skills["ChaosFrogExplosionPlayer"] = {
 			baseFlags = {
 				spell = true,
 				area = true,
-				triggered = true,
 			},
 			constantStats = {
 				{ "triggered_by_chaos_frog_explosion_chance_%", 100 },
@@ -3777,26 +3730,11 @@ skills["TriggeredElementalDischargePlayer"] = {
 			damageIncrementalEffectiveness = 0.010599999688566,
 			statDescriptionScope = "triggered_elemental_discharge",
 			statMap = {
-				["spell_minimum_base_fire_damage_as_%_of_intelligence"] = {
-					mod("FireMin", "BASE", nil, 0, KeywordFlag.Spell, { type = "PercentStat", stat = "Int", percent = 1 }, { type = "Condition", var = "IgniteConsumed" }),
-				},
-				["spell_maximum_base_fire_damage_as_%_of_intelligence"] = {
-					mod("FireMax", "BASE", nil, 0, KeywordFlag.Spell, { type = "PercentStat", stat = "Int", percent = 1 }, { type = "Condition", var = "IgniteConsumed" }),
-				},
-				["spell_minimum_base_cold_damage_as_%_of_intelligence"] = {
-					mod("ColdMin", "BASE", nil, 0, KeywordFlag.Spell, { type = "PercentStat", stat = "Int", percent = 1 }, { type = "Condition", var = "FreezeConsumed" }),
-				},
-				["spell_maximum_base_cold_damage_as_%_of_intelligence"] = {
-					mod("ColdMax", "BASE", nil, 0, KeywordFlag.Spell, { type = "PercentStat", stat = "Int", percent = 1 }, { type = "Condition", var = "FreezeConsumed" }),
-				},
-				["spell_minimum_base_lightning_damage_as_%_of_intelligence"] = {
-					mod("LightningMin", "BASE", nil, 0, KeywordFlag.Spell, { type = "PercentStat", stat = "Int", percent = 1 }, { type = "Condition", var = "ShockConsumed" }),
-				},
-				["spell_maximum_base_lightning_damage_as_%_of_intelligence"] = {
-					mod("LightningMax", "BASE", nil, 0, KeywordFlag.Spell, { type = "PercentStat", stat = "Int", percent = 1 }, { type = "Condition", var = "ShockConsumed" }),
-				},
 				["elemental_discharge_no_physical_chaos_damage"] = {
 					flag("DealNoPhysical"),
+					flag("DealNoFire", { type = "Condition", var = "IgniteConsumed", neg = true }),
+					flag("DealNoCold", { type = "Condition", var = "FreezeConsumed", neg = true }),
+					flag("DealNoLightning", { type = "Condition", var = "ShockConsumed", neg = true }),
 					flag("DealNoChaos"),
 				},
 			},
@@ -4060,9 +3998,9 @@ skills["TriggeredEmpoweredSparkPlayer"] = {
 			damageIncrementalEffectiveness = 0.0060999998822808,
 			statDescriptionScope = "triggered_empowered_spark_statset_0",
 			baseFlags = {
-				hit = true,
-				projectile = true,
 				duration = true,
+				projectile = true,
+				spell = true,
 			},
 			constantStats = {
 				{ "base_skill_effect_duration", 2000 },
@@ -4191,9 +4129,9 @@ skills["TriggeredEmpoweredSparkPlayerTwo"] = {
 			damageIncrementalEffectiveness = 0.0060999998822808,
 			statDescriptionScope = "triggered_empowered_spark_statset_0",
 			baseFlags = {
-				hit = true,
-				projectile = true,
 				duration = true,
+				projectile = true,
+				spell = true,
 			},
 			constantStats = {
 				{ "base_skill_effect_duration", 2000 },
@@ -5105,9 +5043,6 @@ skills["SupportWallFortressPlayerTwo"] = {
 			statMap = {
 				["support_wall_fortress_hit_damage_+%_final"] = {
 					mod("Damage", "MORE", nil),
-				},
-				["support_wall_fortress_area_of_effect_+%_final"] = {
-					mod("AreaOfEffect", "MORE", nil),
 				},
 			},
 			baseFlags = {
@@ -7036,11 +6971,6 @@ skills["SupportMagnifiedAreaPlayerTwo"] = {
 			baseEffectiveness = 0,
 			incrementalEffectiveness = 0.092720001935959,
 			statDescriptionScope = "gem_stat_descriptions",
-			statMap = {
-				["support_increased_area_damage_+%_final"] = {
-					mod("Damage", "MORE", nil, ModFlag.Area),
-				},
-			},
 			baseFlags = {
 			},
 			constantStats = {
@@ -7101,13 +7031,6 @@ skills["TriggeredManaFlarePlayer"] = {
 			label = "Mana Flare ()",
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "triggered_mana_flare",
-			statMap = {
-				["support_mana_flare_%_of_current_mana_consumed"] = {
-					mod("FireMin", "BASE", nil, 0, 0, { type = "PercentStat", stat = "Mana", percentVar = "CurrentManaPercentage" }),
-					mod("FireMax", "BASE", nil, 0, 0, { type = "PercentStat", stat = "Mana", percentVar = "CurrentManaPercentage" }),
-					div = 100,
-				},
-			},
 			baseFlags = {
 				spell = true,
 				area = true,
@@ -7423,8 +7346,8 @@ skills["SupportMusterPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "gem_stat_descriptions",
 			statMap = {
-				["support_varied_troops_damage_+%_final_per_different_persistent_ominion"] = {
-					mod("MinionModifier", "LIST", { mod = mod("Damage", "MORE", nil, 0, 0, { type = "Multiplier", actor = "parent", var = "PersistentMinionTypes" }) }),
+				["support_undead_minion_damage_+%_final_per_different_persistent_undead_minion"] = {
+					mod("MinionModifier", "LIST", { mod = mod("Damage", "MORE", nil, 0, 0, { type = "Multiplier", actor = "parent", var = "PersistentUndeadMinionTypes" }) }),
 				},
 			},
 			baseFlags = {
@@ -7458,8 +7381,8 @@ skills["SupportMysticismPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "gem_stat_descriptions",
 			statMap = {
-				["support_spell_damage_spirit_cost_spell_damage_+%_on_full_energy_shield"] = {
-					mod("Damage", "INC", nil, ModFlag.Spell, 0, { type = "Condition", var = "FullEnergyShield" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Mysticism I" }),
+				["you_have_mysticism_while_on_full_energy_shield"] = {
+					flag("Mysticism", { type = "Condition", var = "FullEnergyShield" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Mysticism" }),
 				},
 			},
 			baseFlags = {
@@ -7494,8 +7417,11 @@ skills["SupportMysticismPlayerTwo"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "gem_stat_descriptions",
 			statMap = {
-				["support_spell_damage_spirit_cost_spell_damage_+%_on_full_energy_shield"] = {
-					mod("Damage", "INC", nil, ModFlag.Spell, 0, { type = "Condition", var = "FullEnergyShield" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Mysticism II" }),
+				["you_have_mysticism_while_on_full_energy_shield"] = {
+					flag("Mysticism", { type = "Condition", var = "FullEnergyShield" }, { type = "GlobalEffect", effectType = "Buff", effectName = "Mysticism" }),
+				},
+				["skill_mysticism_effect_+%"] = {
+					mod("MysticismEffect", "INC", nil, 0, 0, { type = "GlobalEffect", effectType = "Buff", effectName = "Mysticism" }),
 				},
 			},
 			baseFlags = {
@@ -7948,7 +7874,7 @@ skills["SupportTempestuousTempoPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "gem_stat_descriptions",
 			statMap = {
-				["support_elemental_damage_+%_final_per_different_elemental_skill_used_recently"] = {
+				["support_elemental_damage_+%_final_per_different_elemental_skill_used_in_the_past_8_seconds"] = {
 					mod("ElementalDamage", "MORE", nil, 0, 0, { type = "Multiplier", var = "DifferentElementalSkillUsedRecently" }),
 				},
 			},
@@ -11018,7 +10944,17 @@ skills["TriggeredLundarasGalePlayer"] = {
 			incrementalEffectiveness = 0.12999999523163,
 			damageIncrementalEffectiveness = 0.0068999999202788,
 			statDescriptionScope = "hurricane",
+			statMap = {
+				["twister_hit_interval_ms"] = {
+					skill("hitTimeOverride", nil),
+					div = 1000,
+				},
+			},
 			baseFlags = {
+				spell = true,
+				area = true,
+				duration = true,
+				projectile = true,
 			},
 			constantStats = {
 				{ "base_skill_effect_duration", 2000 },
@@ -11321,6 +11257,11 @@ skills["TriggeredManaFlareAttackPlayer"] = {
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "triggered_mana_flare",
 			baseFlags = {
+				nonWeaponAttack = true,
+				area = true,
+			},
+			baseMods = {
+				skill("currentManaPercentage", true),
 			},
 			constantStats = {
 				{ "support_mana_flare_%_of_current_mana_consumed", 25 },
