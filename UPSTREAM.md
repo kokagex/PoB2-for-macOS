@@ -811,10 +811,11 @@ Darkness → Nightguard (#2764)、選べるノードの説明に選択肢を出�
 - 選べるノード: 上流が `node.sd` に選択肢の名前 (`isVariantName`) を混ぜるので、`ApplyDisplayTranslations` でその行を passiveNames で引く。見出しは `tree.tooltip.variantOptionsHeader`。ノードと同じ名前の選択肢を出さない比べは英語の行どうしにした (`test/headless/test_variant_options_ja.lua`)
 - 選択肢の名前 27、付くスキル 21、ノードの行 13、罠の土台 14、罠のスキル 3、リビングボム。訳は poe2db の日本語を借りた
 - Nightguard は「ナイトガード」(poe2db の日本語はまだ「ダークネス」。mod_stat_lines の前からの訳に合わせた)。設定 2、サイドバー 2、計算の画面「ES % Cost」
+- 選択肢に切り替えたら、説明窓の題名と行を選んだ選択肢の訳にする (`248c9ac3f`)。`PassiveSpec:ReplaceNode` が dn_display と sd_display を元のノードのまま残していた (取りこむ前から同じ)
 
 #### 既知の穴
 
-- ja で選べるノードの選択肢に切り替えると、説明窓の題名と行が元のノードの訳のまま (取りこむ前から同じ。`PassiveSpec:ReplaceNode` が dn_display と sd_display を消さない)。英語は正しい
+- ビルドを開いたまま言語を en → ja に変えても、ノードの題名は en のまま (前から同じ。`ApplyDisplayTranslations` が spec.nodes に写す所は `main.build` を読むが、`main.build` に代入する所が無い)
 - 取りこみの画面の「Unrecognised Gems」の知らせ、設定の小見出し「Adhesive Grenades:」と説明、ノードのフレーバーは英語 (前からそれぞれ訳していない所)
 - 訳語がゲームの表示と合っているかは、ゲームで確かめていない
 
@@ -822,7 +823,7 @@ Darkness → Nightguard (#2764)、選べるノードの説明に選択肢を出�
 
 - 変えた Lua 59 が `luajit -bl` PASS、`python3 scripts/test_convert_tree_dds.py` OK。衝突 3 files で上流と fork に無い global の読み 0
 - busted 127/127 (`test_ja_ui_labels_translated` は ES % Cost で一度落ち、訳を足して通った)
-- headless 10 本 FAIL 0 (`test_variant_options_ja` 4/4 は、直しを戻すと落ちる)
+- headless 10 本 FAIL 0 (`test_variant_options_ja` 5/5 は、直しを戻すと落ちる)
 - `count_untranslated` (tree 1_0) の未訳の行の集合を取りこむ前と比べ、9 つの分けで増えた行 0 (ロゴスは 0_5 の木でも 0)
 - 宝石: 名前の未訳 0、説明の未訳は前と同じ 5。説明窓の英語の行の型は増えていない (上流が対応した 28 の型は「(Not supported in PoB yet)」が取れただけ)
 - 4 ビルド: Chrono_RotA ノード 26 → 122、ミニオン DPS 17,350.3 → 93,641.7。Chrono_RotA_derived 40 → 152、47,901.0 → 174,059.2。Lich_FotV 45 → 110、DPS 2,690.9 → 6,220.2。sample 23 → 124、90,140.9 → 325,662.8。差は 0_5 の木が戻った分 (`63297b17c`)。Lich_FotV の 6,220.2 は、Phase 17 で古い 0_5 の木に戻して測った数と同じ。宝石の数は前と同じ
