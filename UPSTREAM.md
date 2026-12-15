@@ -791,6 +791,46 @@ GGG の poe2-skilltree-export 1.0.0 の data.json は、starthome の `knowledge
 
 ---
 
+### ✅ Phase 18 — (2026-12-15): upstream/dev `3d6df1a66` (Release 0.26.0) まで同期
+
+`c5f803d89` → `3d6df1a66` の 31 commits。src は 69 files (足し 1、変え 65、衝突 3)。spec/、CHANGELOG、manifest は取らない。
+Darkness → Nightguard (#2764)、選べるノードの説明に選択肢を出す (#2793)、罠の土台 (#2749)、1.0 の Brutality、Knight と Master at Arms の言い回し、取りこみの直しほか。
+
+#### 方針別の扱い
+
+- 1 つの写しで `git diff c5f803d89 3d6df1a66 -- src ':!src/TreeData' | git apply --3way` (`d0c5ca30b`)。衝突 3 files を hunk ごとに選んだ
+  - `Classes/CalcsTab.lua`: 検索欄は fork の訳つきラベルのまま、上流の nil の引数を取った
+  - `Classes/PassiveTreeView.lua`: #2793 の見出しを fork の `nodeMod` の形に合わせた。ファイル末尾は fork の LessLuminance のまま
+  - `Classes/SkillsTab.lua`: PasteSocketGroup は上流の形 (skillId: の行頭)
+- `GetVirtualScreenSize` は上流が Common.lua から Launch.lua に移した。中身は同じで、pob2_launch.lua の定義を上書きする順も前と同じ
+- tree-data: 0_5 の tree.lua / tree.json と dds.zst 29 個を上流で置き直し、`scripts/convert-tree-dds.sh` で atlas を作り直した (25 sheets)。1_0 の tree.lua も上流で置き直した
+- 上流 `63297b17c` が、Phase 17 で入った 0_5 の tree.lua の書きかえ (1.0 とほぼ同じ中身) を戻した。保存した 0_5 のビルドは取ったノードが元に戻る (Chrono_RotA 26 → 122、ファイルには 130)
+
+#### 日本語化 (`9962a9e87`)
+
+- 選べるノード: 上流が `node.sd` に選択肢の名前 (`isVariantName`) を混ぜるので、`ApplyDisplayTranslations` でその行を passiveNames で引く。見出しは `tree.tooltip.variantOptionsHeader`。ノードと同じ名前の選択肢を出さない比べは英語の行どうしにした (`test/headless/test_variant_options_ja.lua`)
+- 選択肢の名前 27、付くスキル 21、ノードの行 13、罠の土台 14、罠のスキル 3、リビングボム。訳は poe2db の日本語を借りた
+- Nightguard は「ナイトガード」(poe2db の日本語はまだ「ダークネス」。mod_stat_lines の前からの訳に合わせた)。設定 2、サイドバー 2、計算の画面「ES % Cost」
+
+#### 既知の穴
+
+- ja で選べるノードの選択肢に切り替えると、説明窓の題名と行が元のノードの訳のまま (取りこむ前から同じ。`PassiveSpec:ReplaceNode` が dn_display と sd_display を消さない)。英語は正しい
+- 取りこみの画面の「Unrecognised Gems」の知らせ、設定の小見出し「Adhesive Grenades:」と説明、ノードのフレーバーは英語 (前からそれぞれ訳していない所)
+- 訳語がゲームの表示と合っているかは、ゲームで確かめていない
+
+#### 検証
+
+- 変えた Lua 59 が `luajit -bl` PASS、`python3 scripts/test_convert_tree_dds.py` OK。衝突 3 files で上流と fork に無い global の読み 0
+- busted 127/127 (`test_ja_ui_labels_translated` は ES % Cost で一度落ち、訳を足して通った)
+- headless 10 本 FAIL 0 (`test_variant_options_ja` 4/4 は、直しを戻すと落ちる)
+- `count_untranslated` (tree 1_0) の未訳の行の集合を取りこむ前と比べ、9 つの分けで増えた行 0 (ロゴスは 0_5 の木でも 0)
+- 宝石: 名前の未訳 0、説明の未訳は前と同じ 5。説明窓の英語の行の型は増えていない (上流が対応した 28 の型は「(Not supported in PoB yet)」が取れただけ)
+- 4 ビルド: Chrono_RotA ノード 26 → 122、ミニオン DPS 17,350.3 → 93,641.7。Chrono_RotA_derived 40 → 152、47,901.0 → 174,059.2。Lich_FotV 45 → 110、DPS 2,690.9 → 6,220.2。sample 23 → 124、90,140.9 → 325,662.8。差は 0_5 の木が戻った分 (`63297b17c`)。Lich_FotV の 6,220.2 は、Phase 17 で古い 0_5 の木に戻して測った数と同じ。宝石の数は前と同じ
+- `scripts/build-app.sh --release` (zip 622,232,047 bytes) + `scripts/smoke-test.sh 30` PASS
+- ミュトスとロゴスに 1 回見せ、直す指摘 0 (上の既知の穴の 1 つ目はミュトスの見立てをロゴスが前の版でも再現した)
+
+---
+
 ## ✅ 完了 — i18n翻訳辞書 / Completed — i18n Dictionary Updates
 
 Phase 2のStatDescriptionsデータ同期でdesc.textが変わったため更新を実施:
