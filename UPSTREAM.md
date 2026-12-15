@@ -812,10 +812,10 @@ Darkness → Nightguard (#2764)、選べるノードの説明に選択肢を出�
 - 選択肢の名前 27、付くスキル 21、ノードの行 13、罠の土台 14、罠のスキル 3、リビングボム。訳は poe2db の日本語を借りた
 - Nightguard は「ナイトガード」(poe2db の日本語はまだ「ダークネス」。mod_stat_lines の前からの訳に合わせた)。設定 2、サイドバー 2、計算の画面「ES % Cost」
 - 選択肢に切り替えたら、説明窓の題名と行を選んだ選択肢の訳にする (`248c9ac3f`)。`PassiveSpec:ReplaceNode` が dn_display と sd_display を元のノードのまま残していた (取りこむ前から同じ)
+- 言語を変えたら、開いているビルドと比べるタブのビルドのノードも訳し直す (`e3b1b6743`、v0.21.1)。前は `main.build` を読む写しが一度も走らなかった。木が自分を使う spec を弱い表 `openSpecs` に覚え、`PassiveTree:TranslateNodeDisplay` で自分の dn と sd から訳す (`test/headless/test_locale_switch_respec.lua`、`test_locale_switch_compare.lua`)
 
 #### 既知の穴
 
-- ビルドを開いたまま言語を en → ja に変えても、ノードの題名は en のまま (前から同じ。`ApplyDisplayTranslations` が spec.nodes に写す所は `main.build` を読むが、`main.build` に代入する所が無い)
 - 取りこみの画面の「Unrecognised Gems」の知らせ、設定の小見出し「Adhesive Grenades:」と説明、ノードのフレーバーは英語 (前からそれぞれ訳していない所)
 - 訳語がゲームの表示と合っているかは、ゲームで確かめていない
 

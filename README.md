@@ -80,6 +80,14 @@ If you find any bugs or crashes, please report them on [Issues](https://github.c
 
 ## バージョン履歴 / Version History
 
+### v0.21.1 (2026-12-15)
+
+- ツリー: ビルドを開いたまま言語を英語から日本語に変えても、ノードの名前と効果が英語のまま残っていた不具合を修正。比べるタブで読み込んだビルドも同じように直した。日本語から英語に戻したときも、すぐ英語になる
+
+---
+
+- Tree: fixed node names and stats staying in English after switching the language from English to Japanese with a build open. Builds loaded in the Compare tab are fixed the same way. Switching back to English also takes effect right away
+
 ### v0.21.0 (2026-12-15)
 
 - 上流 PathOfBuilding-PoE2 dev を Release 0.26.0 (3d6df1a66) まで同期 (Phase 18、31 commits)

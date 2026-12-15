@@ -1,3 +1,12 @@
+VERSION[0.21.1][2026/12/15]
+
+--- 言語の切り替え / Language switching ---
+* ツリー: ビルドを開いたまま言語を英語から日本語に変えても、ノードの名前と効果が英語のまま残っていた不具合を修正。比べるタブで読み込んだビルドも同じように直した。日本語から英語に戻したときも、すぐ英語になる
+* ※ zip の再ダウンロード(再インストール)が必要です
+
+* Tree: fixed node names and stats staying in English after switching the language from English to Japanese with a build open. Builds loaded in the Compare tab are fixed the same way. Switching back to English also takes effect right away
+* Note: a fresh zip download (reinstall) is required.
+
 VERSION[0.21.0][2026/12/15]
 
 --- PoE2 Release 0.26.0 の同期 / Upstream Release 0.26.0 sync ---
