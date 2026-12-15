@@ -156,6 +156,7 @@ return {
 			tipHideShiftCtrl = "Tip: Hold Shift or Ctrl to hide this tooltip.",
 			tipHideCtrl = "Tip: Hold Ctrl to hide this tooltip.",
 			tipCopyText = "Tip: Press Ctrl+C to copy this node's text.",
+			variantOptionsHeader = "Available node options are:",
 			tipDisableStatDiff = "Tip: Press Ctrl+D to disable the display of stat differences.",
 			tipEnableStatDiff = "Tip: Press Ctrl+D to enable the display of stat differences.",
 			tipTracePath = "Tip: To reach this node by a different path, hold Shift, then trace the path and click this node",

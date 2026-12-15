@@ -1869,11 +1869,11 @@ function PassiveTreeViewClass:AddNodeTooltip(tooltip, node, build, incSmallPassi
 		if nodeMod and nodeMod.isVariantName then
 			tooltip:AddSeparator(14)
 			if not showedVariantHeader then
-				tooltip:AddLine(14, "^7Available node options are:")
+				tooltip:AddLine(14, "^7"..i18n.t("tree.tooltip.variantOptionsHeader"))
 				tooltip:AddLine(6, "")
 				showedVariantHeader = true
 			end
-			if line ~= node.dn then
+			if node.sd[i] ~= node.dn then
 				tooltip:AddLine(fontSizeBig, "^xF8E6CA" .. line, "FONTIN")
 			end
 		elseif nodeMod then

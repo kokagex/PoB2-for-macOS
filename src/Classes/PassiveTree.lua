@@ -1156,7 +1156,11 @@ function PassiveTreeClass:ApplyDisplayTranslations()
 			local hasAny = false
 			local skip = {}
 			for i, line in ipairs(node.sd) do
-				if not skip[i] then
+				local variantName = node.mods and node.mods[i] and node.mods[i].isVariantName and i18n.lookup("passiveNames", line)
+				if variantName then
+					translatedLines[i] = variantName
+					hasAny = true
+				elseif not skip[i] then
 					local tl = i18n.translateModLine(line)
 					if tl ~= line then
 						translatedLines[i] = tl
