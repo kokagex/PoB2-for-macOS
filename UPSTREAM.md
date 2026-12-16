@@ -153,6 +153,7 @@ upstreamの有用な変更のみcherry-pick。
 | `src/Classes/ItemListControl.lua` | 93 | ローカルi18n対応済み |
 | `src/Classes/PoEAPI.lua` | LOCAL_ONLY | macOS OAuth専用（upstream非対応） |
 | `src/Modules/BuriedBladeRate.lua` | LOCAL_ONLY | 埋もれた刃の当たる速さ (Charged Blades は `blade_pillar_beam_frequency_ms` / 刃の数、Eruption は Duration / 刃の数)。外すときはこのファイルと `CalcOffence.lua` の `buriedBladeRate` の 2 行と `test/headless/test_buried_blade_rate.lua` を消す。上流の取りこみで CalcOffence を 3-way するときは 2 行を残す |
+| `src/Modules/QuestRewardRepair.lua` | LOCAL_ONLY | 1.0 の API がクエスト報酬を `quest_stats` でなく `hashes` で返すので、上流で取り込んだビルドは報酬が全部 false になる (上流 #2835)。倒したボスの数があるのに報酬が全部 false のビルドだけ、レベルで取れる報酬を戻す。上流が直し、壊れたコードが出回らなくなったら、このファイルと `ConfigTab.lua` の `repairQuestRewards` の 2 行と `test/headless/test_quest_reward_repair.lua` を消す |
 | 小差分22ファイル（diff < 50行） | — | ローカルi18n/macOSカスタマイズのみ |
 | 同一23ファイル（diff = 0） | — | 変更なし |
 

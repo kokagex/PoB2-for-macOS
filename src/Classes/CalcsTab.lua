@@ -565,8 +565,11 @@ function CalcsTabClass:BuildPower()
 	end
 	if self.powerBuilder then
 		local res, errMsg = coroutine.resume(self.powerBuilder, self)
-		if launch.devMode and not res then
-			error(errMsg)
+		if not res then
+			ConPrintf("Power builder failed: %s", tostring(errMsg))
+			if launch.devMode then
+				error(errMsg)
+			end
 		end
 		if coroutine.status(self.powerBuilder) == "dead" then
 			self.powerBuilder = nil
@@ -625,6 +628,9 @@ function CalcsTabClass:PowerBuilder()
 	end
 	
 	local start = GetTime()
+	local nodeIndex = 0
+	local total = 0
+
 	for nodeId, node in pairs(self.build.spec.nodes) do
 		wipeTable(node.power)
 		if node.modKey ~= "" and not self.mainEnv.grantedPassives[nodeId] then
@@ -659,6 +665,13 @@ function CalcsTabClass:PowerBuilder()
 	end
 	distanceMap = nil
 	table.sort(distanceList, function(a, b) return a[1] < b[1] end)
+	-- Count eligible cluster nodes
+	for _, node in pairs(self.build.spec.tree.clusterNodeMap) do
+		if not node.alloc and node.modKey ~= "" and not self.mainEnv.grantedPassives[node.id] then
+			total = total + 1
+		end
+	end
+
 	for _, data in ipairs(distanceList) do
 		local distance, nodes = data[1], data[2]
 		if self.nodePowerMaxDepth and self.nodePowerMaxDepth < distance then

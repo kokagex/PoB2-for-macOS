@@ -12,6 +12,7 @@ local s_upper = string.upper
 
 local varList = require("Modules.ConfigOptions")
 local configModBrowser = require("Modules.ConfigModBrowser")
+local repairQuestRewards = require("Modules.QuestRewardRepair")
 
 ---@class CustomModBlockControl: ControlHost, Control
 local CustomModBlockClass = newClass("CustomModBlockControl", "ControlHost", "Control")
@@ -1053,6 +1054,7 @@ function ConfigTabClass:Load(xml, fileName)
 			end
 			configSet.input.customMods = nil
 		end
+		repairQuestRewards(configSet, self.build.characterLevel)
 	end
 
 	self:SetActiveConfigSet(tonumber(xml.attrib.activeConfigSet) or 1)
