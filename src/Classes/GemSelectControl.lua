@@ -162,13 +162,33 @@ function GemSelectClass:PopulateGemList()
 	end
 end
 
+function GemSelectClass:AcceptsActiveGem()
+	if self.index == 1 or self.sortGemsBy == "grants_active_skill" then
+		return true
+	end
+	local hasActiveGem = false
+	for index, gem in ipairs(self.skillsTab.displayGroup and self.skillsTab.displayGroup.gemList or { }) do
+		local grantedEffect = gem.gemData and gem.gemData.grantedEffect or gem.grantedEffect
+		if index ~= self.index and grantedEffect and not grantedEffect.support then
+			-- Reflection's description says it uses socketed sword skills, but the game data does not mark it as Meta
+			if grantedEffect.skillTypes[SkillType.Meta] or grantedEffect.id == "ReflectionPlayer" then
+				return true
+			end
+			hasActiveGem = true
+		end
+	end
+	return not hasActiveGem
+end
+
 function GemSelectClass:FilterSupport(gemId, gemData)
 	local showSupportTypes = self.skillsTab.showSupportGemTypes
 	if gemData.grantedEffect.legacy and not self.skillsTab.showLegacyGems then
 		return false
 	end
-	return (not gemData.grantedEffect.support
-		or showSupportTypes == "ALL"
+	if not gemData.grantedEffect.support then
+		return self:AcceptsActiveGem() or self.initialBuf ~= nil and bufMatchesGemData(self.initialBuf, gemData)
+	end
+	return (showSupportTypes == "ALL"
 		or (showSupportTypes == "NORMAL" and not gemData.grantedEffect.isLineage)
 		or (showSupportTypes == "LINEAGE" and gemData.grantedEffect.isLineage))
 end
@@ -1062,6 +1082,7 @@ function GemSelectClass:AddStatSetInfo(gemInstance, grantedEffect, statSet, noLa
 end
 function GemSelectClass:OnFocusGained()
 	self.EditControl:OnFocusGained()
+	self.initialBuf = self.buf
 	self.dropped = true
 	self:UpdateSortCache()
 	self:BuildList("")
@@ -1072,7 +1093,6 @@ function GemSelectClass:OnFocusGained()
 			break
 		end
 	end
-	self.initialBuf = self.buf
 end
 
 function GemSelectClass:CancelSelection()

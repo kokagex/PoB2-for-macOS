@@ -128,7 +128,7 @@ upstreamの有用な変更のみcherry-pick。
 |---|---|---|
 | `src/Classes/CalcsTab.lua` | 134 | ローカルが既にStatSet/BeastLibrary/MinionStatSet等を実装済み |
 | `src/Classes/PassiveTreeView.lua` | 2,221 | ローカルPoE2描画+Metal対応。showStatDifferences=false は意図的（MINIMAL mode safety） |
-| `src/Classes/GemSelectControl.lua` | 694 | ローカルi18nジェムツールチップ、SyncSelection の表示名照合。reservationMapは将来検討 |
+| `src/Classes/GemSelectControl.lua` | 694 | ローカルi18nジェムツールチップ、SyncSelection の表示名照合、サポートの欄にアクティブジェムを出さない絞りこみ (AcceptsActiveGem)。reservationMapは将来検討 |
 | `src/Classes/Tooltip.lua` | 417 | ローカルCJKフォント+Metal deferred描画。upstream追加はOil recipe（PoE1） |
 | `src/Classes/PassiveTree.lua` | 1,240 | ローカルPoE2専用書き換え済み |
 | `src/Classes/ItemsTab.lua` | 3,017 | ローカルPoE2アイテム対応済み |
