@@ -80,6 +80,20 @@ If you find any bugs or crashes, please report them on [Issues](https://github.c
 
 ## バージョン履歴 / Version History
 
+### v0.21.4 (2026-12-21)
+
+- 計算: イヴィセレート (Eviscerate) のダメージを出すようにした。消費するフレンジーチャージ 1 個で 3 回 (品質 20 で 4 回) 切り、回数に応じて速さとダメージが上がる。使っている間に倒した敵でも回数が増える (ノーマル +1、マジック +2、レアとユニーク +3)。倒した数は設定タブの「Eviscerate」の欄に入れる。フレンジーチャージが 0 個のときは使えないので DPS 0 になる
+- パッシブツリー: ノードパワーの一覧が空になっていたのを直した
+- 取りこみ: 読み込んだキャラのスピリットが 1 になっていたのを直した (クエスト報酬が消えていた)
+- スキル: サポートの欄を開いたとき、サポートでないジェムが一覧に出ていたのを直した
+
+---
+
+- Calc: Eviscerate now has damage. Each consumed Frenzy Charge gives 3 Strikes (4 at quality 20), and attack speed and damage rise with the Strike count. Kills during the skill add Strikes (Normal +1, Magic +2, Rare and Unique +3); enter them under "Eviscerate" on the Configuration tab. With 0 Frenzy Charges the skill cannot be used, so DPS is 0
+- Tree: the node power list was empty; fixed
+- Import: imported characters showed 1 Spirit because quest rewards were lost; fixed
+- Skills: the support gem list no longer shows non-support gems
+
 ### v0.21.3 (2026-12-16)
 
 - 計算: 埋もれた刃 (Buried Blade) を主スキルに選ぶと、剣を振る速さではなく刃の速さで DPS を出すようにした。刃が出る時の 1 回 (Eruption) は「刃の数 ÷ 効果時間」回/秒、チャージした刃の雷 (Charged Blades) は「刃の数 ÷ 0.8 秒」回/秒。刃の数は設定タブの「# of Buried Blades in your Presence」に入れる (入れないと 1 本)
