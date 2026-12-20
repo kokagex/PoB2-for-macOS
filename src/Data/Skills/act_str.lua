@@ -24471,7 +24471,7 @@ skills["EvisceratePlayer"] = {
 	baseTypeName = "Eviscerate",
 	icon = "Art/2DArt/SkillIcons/DuelistKillZone.dds",
 	color = 1,
-	description = "Consumes your Frenzy Charges to teleport to enemies around you and Strike them. Killing blows Dismember enemies and increase the rest of the Skill use's effectiveness.",
+	description = "Consumes your Frenzy Charges to teleport to enemies around you and Strike them. Killing blows Dismember enemies and prolong the Skill use, causing you to teleport and Strike even more times in a larger area.",
 	skillTypes = { [SkillType.Attack] = true, [SkillType.Hit] = true, [SkillType.Melee] = true, [SkillType.Area] = true, [SkillType.Physical] = true, [SkillType.Strike] = true, [SkillType.ConsumesCharges] = true, [SkillType.KillingBlowsSliceEnemies] = true, [SkillType.RequiresCharges] = true, [SkillType.HasUsageCondition] = true, [SkillType.SkillConsumesFrenzyChargesOnUse] = true, },
 	weaponTypes = {
 		["One Hand Sword"] = true,
@@ -24526,12 +24526,42 @@ skills["EvisceratePlayer"] = {
 		[39] = { attackSpeedMultiplier = 40, baseMultiplier = 10.92, levelRequirement = 90, cost = { Mana = 312, }, },
 		[40] = { attackSpeedMultiplier = 40, baseMultiplier = 11.76, levelRequirement = 90, cost = { Mana = 332, }, },
 	},
+	preDamageFunc = function(activeSkill, output, breakdown)
+		local strikes = activeSkill.skillModList:Sum("BASE", activeSkill.skillCfg, "EviscerateStrikes")
+		if strikes > 0 then
+			activeSkill.skillData.averageBurstHits = strikes
+			-- The opening animation seems to be a normal speed attack that doesn't hit, followed by the faster Strikes
+			local averageMoreSpeed = strikes / (1 + strikes / (1 + activeSkill.skillData.flickersMoreSpeed / 100))
+			activeSkill.skillModList:NewMod("Speed", "MORE", (averageMoreSpeed - 1) * 100, "Eviscerate Strikes", ModFlag.Attack)
+			-- Each Strike deals more damage per previous Strike, so average it over the whole sequence
+			activeSkill.skillModList:NewMod("Damage", "MORE", (strikes - 1) * activeSkill.skillData.damagePerFlicker / 2, "Eviscerate damage per strike", ModFlag.Attack)
+		end
+	end,
 	statSets = {
 		[1] = {
 			label = "Eviscerate",
 			incrementalEffectiveness = 0.054999999701977,
 			statDescriptionScope = "eviscerate",
+			statMap = {
+				["eviscerate_number_of_flickers_per_frenzy_charges_consumed"] = {
+					mod("EviscerateStrikes", "BASE", nil, 0, 0, { type = "Multiplier", var = "RemovableFrenzyCharge", scalar = "ConsumedFrenzyChargeEffect" }),
+				},
+				["cannot_gain_frenzy_charges_during_skill"] = {
+					-- Display Only
+				},
+				["eviscerate_attack_speed_+%_final_while_flickering"] = {
+					skill("flickersMoreSpeed", nil),
+				},
+				["eviscerate_base_zone_radius"] = {
+					skill("radius", nil)
+				},
+				["skill_kill_zone_damage_+%_final_per_flicker"] = {
+					skill("damagePerFlicker", nil)
+				}
+			},
 			baseFlags = {
+				attack = true, -- Attack type without Spell or NonWeaponAttack
+				melee = true, -- melee attack type or stat, and not a projectile
 			},
 			constantStats = {
 				{ "active_skill_requires_X_frenzy_charges", 1 },
@@ -24549,6 +24579,7 @@ skills["EvisceratePlayer"] = {
 			stats = {
 				"cannot_gain_frenzy_charges_during_skill",
 				"killing_blows_will_slice_enemies",
+				"display_skill_hits_with_both_weapons_when_dual_wielding",
 			},
 			levels = {
 				[1] = { actorLevel = 1, },

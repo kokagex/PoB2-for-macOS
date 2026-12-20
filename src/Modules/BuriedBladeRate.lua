@@ -1,16 +1,4 @@
-local function selectedStatSet(env, activeSkill)
-	local effect = activeSkill.activeEffect
-	local selection = env.mode == "CALCS" and effect.statSetCalcs or effect.statSet
-	return selection and selection.statSet
-end
-
-local function constantStat(statSet, name)
-	for _, stat in ipairs(statSet.constantStats or { }) do
-		if stat[1] == name then
-			return stat[2]
-		end
-	end
-end
+local selectedStatSet = require("Modules.SelectedStatSet")
 
 local function hasStat(statSet, name)
 	for _, stat in ipairs(statSet.stats or { }) do
@@ -21,11 +9,11 @@ local function hasStat(statSet, name)
 end
 
 return function(env, activeSkill, output)
-	local statSet = selectedStatSet(env, activeSkill)
+	local statSet = selectedStatSet.of(env, activeSkill)
 	if not statSet then
 		return
 	end
-	local zapMs = constantStat(statSet, "blade_pillar_beam_frequency_ms")
+	local zapMs = selectedStatSet.constant(statSet, "blade_pillar_beam_frequency_ms")
 	local erupts = hasStat(statSet, "is_buried_blade_stat_set") and output.Duration
 	if not (zapMs or erupts) then
 		return

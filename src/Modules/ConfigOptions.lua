@@ -367,6 +367,16 @@ local configSettings = {
 	{ var = "embraceMadnessActive", type = "check", label = "Is Embrace Madness active?", ifSkill = "Embrace Madness", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:AffectedByGloriousMadness", "FLAG", true, "Config")
 	end },
+	{ label = "Eviscerate:", ifSkill = "Eviscerate" },
+	{ var = "multiplierEviscerateNormalKills", type = "count", label = "# of Normal enemies killed during Eviscerate:", ifSkill = "Eviscerate", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:EviscerateNormalKills", "BASE", val, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "multiplierEviscerateMagicKills", type = "count", label = "# of Magic enemies killed during Eviscerate:", ifSkill = "Eviscerate", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:EviscerateMagicKills", "BASE", val, "Config", { type = "Condition", var = "Combat" })
+	end },
+	{ var = "multiplierEviscerateRareKills", type = "count", label = "# of Rare or Unique enemies killed during Eviscerate:", ifSkill = "Eviscerate", apply = function(val, modList, enemyModList)
+		modList:NewMod("Multiplier:EviscerateRareKills", "BASE", val, "Config", { type = "Condition", var = "Combat" })
+	end },
 	{ label = "Eye of Winter:", ifSkill = "Eye of Winter" },
 	{ var = "eyeOfWinterCold", type = "check", label = "Eye of Winter gained ^x3F6DB3Cold^7 Damage:", ifSkill = "Eye of Winter", tooltip = "Eye of Winter has passed over ^x3F6DB3Cold^7 Ground Effect or Orb.", apply = function(val, modList, enemyModList)
 		modList:NewMod("Condition:EyeOfWinterCold", "FLAG", true, "Config")

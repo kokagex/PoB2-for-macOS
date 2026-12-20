@@ -6,6 +6,7 @@
 ---@class Calcs
 local calcs = require("Modules.CalcBase")
 local buriedBladeRate = require("Modules.BuriedBladeRate")
+local eviscerateKills = require("Modules.EviscerateKills")
 
 local pairs = pairs
 local ipairs = ipairs
@@ -2570,6 +2571,7 @@ function calcs.offence(env, actor, activeSkill)
 		skillModList:NewMod("PhysicalMax", "BASE", m_floor(output.ManaCost * multiplier), "Sacrificial Zeal", ModFlag.Spell)
 	end
 
+	eviscerateKills(env, activeSkill)
 	runSkillFunc("preDamageFunc")
 
 	-- Handle corpse and enemy explosions
