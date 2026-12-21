@@ -80,6 +80,16 @@ If you find any bugs or crashes, please report them on [Issues](https://github.c
 
 ## バージョン履歴 / Version History
 
+### v0.21.6 (2026-12-21)
+
+- サポートジェム: 日本語の説明の数字が 330% や 1100% のように大きくなったり、Hourglass のクールダウンが 10 秒なのに 8 秒と出たりしていたのを直した
+- サポートジェム: 1.0 で手に入らなくなったサポート 21 個 (Ferocity、Ruthless、Daze、Armour Break など) を一覧から外した。スキルタブの「レガシージェムを表示」に印を付けると戻る。ビルドにもう入っているジェムは、欄を開いて閉じても消えない
+
+---
+
+- Support gems: Japanese descriptions no longer show inflated numbers such as 330% or 1100%, and Hourglass now shows its real 10 second cooldown instead of 8 seconds
+- Support gems: the 21 supports that cannot be obtained in 1.0 (Ferocity, Ruthless, Daze, Armour Break and others) are hidden from the gem list. Ticking "Show legacy gems" in the Skills tab brings them back. A gem already in a build stays when its slot is opened and closed
+
 ### v0.21.5 (2026-12-21)
 
 - 計算: フレンジーチャージを使ったスキルが「ダメージの 15% を追加の雷/冷気/火ダメージとして得る」パッシブ (Viridi's Will、Lunaris' Despair、Solaris' Wrath) を計算に入れた。フレンジーチャージを使うスキル (イヴィセレートなど) にだけ付く
