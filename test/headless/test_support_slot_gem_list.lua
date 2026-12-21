@@ -101,4 +101,41 @@ slot:SetText("Heavy", true)
 slot:CancelSelection()
 check("typing a support name and cancelling restores the second active gem", #group.gemList == 3 and group.gemList[2].gemData == gemByName["Comet"], #group.gemList .. " gems, slot 2 = " .. tostring(group.gemList[2] and group.gemList[2].nameSpec))
 
+local removedNames = { }
+for _, id in ipairs(build.data.removedSupports) do
+	local grantedEffect = build.data.skills[id]
+	check("removed support " .. id .. " is marked legacy", grantedEffect and grantedEffect.legacy)
+	for _, gemData in pairs(build.data.gems) do
+		if gemData.grantedEffectId == id then removedNames[gemData.name] = true end
+	end
+end
+local removedCount = 0
+for _ in pairs(removedNames) do removedCount = removedCount + 1 end
+check("all 21 supports removed in 1.0 have a gem", #build.data.removedSupports == 21 and removedCount == 21, removedCount .. " gems")
+
+local function listedRemoved(showLegacy)
+	skillsTab.showLegacyGems = showLegacy
+	showGroup({ "Eviscerate" })
+	local _, _, listed = countListed(open(2))
+	local count = 0
+	for name in pairs(removedNames) do
+		if listed[name] then count = count + 1 end
+	end
+	return count, listed
+end
+local hidden, listed = listedRemoved(false)
+check("supports removed in 1.0 are not listed", hidden == 0 and listed["Heft"], hidden .. " listed")
+check("supports removed in 1.0 come back with legacy gems shown", listedRemoved(true) == removedCount)
+skillsTab.showLegacyGems = false
+
+for _, name in ipairs({ "Ferocity", "Lasting Ground", "Heft" }) do
+	for _, how in ipairs({ "CancelSelection", "OnFocusLost" }) do
+		local group = showGroup({ "Eviscerate", name })
+		slot = open(2)
+		slot.dropped = true
+		slot[how](slot)
+		check("a hidden legacy support already in the slot survives " .. how .. ": " .. name, #group.gemList == 2 and group.gemList[2].gemData == gemByName[name], #group.gemList .. " gems")
+	end
+end
+
 os.exit(fails == 0 and 0 or 1)

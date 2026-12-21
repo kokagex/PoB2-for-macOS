@@ -182,11 +182,12 @@ end
 
 function GemSelectClass:FilterSupport(gemId, gemData)
 	local showSupportTypes = self.skillsTab.showSupportGemTypes
-	if gemData.grantedEffect.legacy and not self.skillsTab.showLegacyGems then
+	local inSlot = self.initialBuf ~= nil and bufMatchesGemData(self.initialBuf, gemData)
+	if gemData.grantedEffect.legacy and not self.skillsTab.showLegacyGems and not inSlot then
 		return false
 	end
 	if not gemData.grantedEffect.support then
-		return self:AcceptsActiveGem() or self.initialBuf ~= nil and bufMatchesGemData(self.initialBuf, gemData)
+		return self:AcceptsActiveGem() or inSlot
 	end
 	return (showSupportTypes == "ALL"
 		or (showSupportTypes == "NORMAL" and not gemData.grantedEffect.isLineage)

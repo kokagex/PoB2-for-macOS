@@ -1035,6 +1035,8 @@ for skillId, grantedEffect in pairs(data.skills) do
 	end
 end
 
+data.removedSupports = require("Modules.RemovedGems")(data.skills)
+
 -- Load gems
 data.gems = LoadModule("Data/Gems")
 data.characterMeleeSkills = LoadModule("Data/CharacterMeleeSkills")

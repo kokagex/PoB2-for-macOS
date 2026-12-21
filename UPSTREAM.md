@@ -93,7 +93,7 @@
 
 | ファイル | ローカル保持 |
 |---|---|
-| `src/Modules/Data.lua` | metatableガード、weaponTypeエイリアス、rebuildItemListLabels |
+| `src/Modules/Data.lua` | metatableガード、weaponTypeエイリアス、rebuildItemListLabels、removedSupports |
 | `src/Modules/Common.lua` | UTF-8バリデータ、nilガード2箇所 |
 | `src/Modules/ModTools.lua` | formatTag混合キー型sort comparator |
 | `src/Modules/StatDescriber.lua` | i18n stat翻訳lookup、io.openパス修正 |
@@ -128,7 +128,7 @@ upstreamの有用な変更のみcherry-pick。
 |---|---|---|
 | `src/Classes/CalcsTab.lua` | 134 | ローカルが既にStatSet/BeastLibrary/MinionStatSet等を実装済み |
 | `src/Classes/PassiveTreeView.lua` | 2,221 | ローカルPoE2描画+Metal対応。showStatDifferences=false は意図的（MINIMAL mode safety） |
-| `src/Classes/GemSelectControl.lua` | 694 | ローカルi18nジェムツールチップ、SyncSelection の表示名照合、サポートの欄にアクティブジェムを出さない絞りこみ (AcceptsActiveGem)。reservationMapは将来検討 |
+| `src/Classes/GemSelectControl.lua` | 694 | ローカルi18nジェムツールチップ、SyncSelection の表示名照合、サポートの欄にアクティブジェムを出さない絞りこみ (AcceptsActiveGem)。欄に入っている legacy のジェムは、legacy を隠していても一覧に残す (閉じたときに消えないように)。reservationMapは将来検討 |
 | `src/Classes/Tooltip.lua` | 417 | ローカルCJKフォント+Metal deferred描画。upstream追加はOil recipe（PoE1） |
 | `src/Classes/PassiveTree.lua` | 1,240 | ローカルPoE2専用書き換え済み |
 | `src/Classes/ItemsTab.lua` | 3,017 | ローカルPoE2アイテム対応済み |
@@ -157,6 +157,7 @@ upstreamの有用な変更のみcherry-pick。
 | `src/Modules/SelectedStatSet.lua` | LOCAL_ONLY | 選んでいる stat set と、その constantStats を読む補助。`BuriedBladeRate.lua` と `EviscerateKills.lua` が使う。2 つとも外すときに消す |
 | `src/Modules/ModParser.lua` の `^skills that have consumed an? (%a+) charge ` と `src/Data/ModCache.lua` の "Skills that have consumed a Frenzy Charge Gain 15% of Damage as Extra Lightning/Cold/Fire Damage" の 3 行 | LOCAL_ONLY | パッシブ Viridi's Will / Lunaris' Despair / Solaris' Wrath の追加ダメージを、フレンジーを使う技にだけ付ける。ModCache は上流のまま置き直すと 3 行が nil に戻り、ModParser の 1 行が残っていても読まれないので、取りこみのあとに 2 つ一緒に戻して `test/headless/test_consumed_charge_gain.lua` を回す。上流がこの文を読むようになったら 2 つとも外す |
 | `src/Modules/QuestRewardRepair.lua` | LOCAL_ONLY | 1.0 の API がクエスト報酬を `quest_stats` でなく `hashes` で返すので、上流で取り込んだビルドは報酬が全部 false になる (上流 #2835)。倒したボスの数があるのに報酬が全部 false のビルドだけ、レベルで取れる報酬を戻す。上流が直し、壊れたコードが出回らなくなったら、このファイルと `ConfigTab.lua` の `repairQuestRewards` の 2 行と `test/headless/test_quest_reward_repair.lua` を消す |
+| `src/Modules/RemovedGems.lua` | LOCAL_ONLY | 1.0 で手に入らなくなったサポート 21 個 (poe2db のジェムの窓に Tier も Lineage も無い物) に `legacy` を付け、ジェムを選ぶ一覧から外す。上流の `Export/Skills/*.txt` は手で `legacy = true` を付けており、この 21 個にはまだ無い。外すときはこのファイルと `Modules/Data.lua` の `data.removedSupports` の 1 行と `test/headless/test_support_slot_gem_list.lua` の末尾の 1.0 で無くなったサポートの 3 つの確かめを消す。上流が 21 個に `legacy` を付けたら外す |
 | 小差分22ファイル（diff < 50行） | — | ローカルi18n/macOSカスタマイズのみ |
 | 同一23ファイル（diff = 0） | — | 変更なし |
 
