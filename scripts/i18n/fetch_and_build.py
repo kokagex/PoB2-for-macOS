@@ -248,7 +248,7 @@ def templatize(text):
     def replace_num(m):
         captures.append(m.group(0))
         return "\x01"
-    result = re.sub(r'(?<![a-zA-Zぁ-ん])-?[\d.]+(?![a-zA-Zぁ-ん])', replace_num, result)
+    result = re.sub(r'(?<![a-zA-Z\d.])-?\d+(?:\.\d+)?', replace_num, result)
 
     idx = [0]
     def to_placeholder(m):
