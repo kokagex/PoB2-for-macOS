@@ -1,3 +1,12 @@
+VERSION[0.21.7][2026/12/21]
+
+--- 1.0 で手に入らないサポート / Supports not obtainable in 1.0 ---
+* サポートジェム: 1.0 で手に入らないサポートを 51 個足して一覧から外した (出血 I〜IV、毒 I〜III、ピン II/III、Alignment I〜III など。合わせて 72 個)。スキルタブの「レガシージェムを表示」に印を付けると戻る
+* ※ zip の再ダウンロード(再インストール)が必要です
+
+* Support gems: 51 more supports that cannot be obtained in 1.0 are hidden from the gem list (Bleed I-IV, Poison I-III, Pin II/III, Alignment I-III and others; 72 in total). Ticking "Show legacy gems" in the Skills tab brings them back
+* Note: a fresh zip download (reinstall) is required.
+
 VERSION[0.21.6][2026/12/21]
 
 --- サポートジェムの数字と 1.0 の一覧 / Support gem numbers and the 1.0 list ---

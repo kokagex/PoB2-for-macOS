@@ -80,6 +80,14 @@ If you find any bugs or crashes, please report them on [Issues](https://github.c
 
 ## バージョン履歴 / Version History
 
+### v0.21.7 (2026-12-21)
+
+- サポートジェム: 1.0 で手に入らないサポートを 51 個足して一覧から外した (出血 I〜IV、毒 I〜III、ピン II/III、Alignment I〜III など。合わせて 72 個)。スキルタブの「レガシージェムを表示」に印を付けると戻る
+
+---
+
+- Support gems: 51 more supports that cannot be obtained in 1.0 are hidden from the gem list (Bleed I-IV, Poison I-III, Pin II/III, Alignment I-III and others; 72 in total). Ticking "Show legacy gems" in the Skills tab brings them back
+
 ### v0.21.6 (2026-12-21)
 
 - サポートジェム: 日本語の説明の数字が 330% や 1100% のように大きくなったり、Hourglass のクールダウンが 10 秒なのに 8 秒と出たりしていたのを直した
