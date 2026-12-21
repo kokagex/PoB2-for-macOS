@@ -1283,6 +1283,7 @@ local preFlagList = {
 	["^skills which throw traps ([hgd][ae][via][enl])? "] = { keywordFlags = KeywordFlag.Trap },
 	["^skills used by mines [hgd][ae][via][enl] "] = { keywordFlags = KeywordFlag.Mine },
 	["^skills which throw mines ([hgd][ae][via][enl])? "] = { keywordFlags = KeywordFlag.Mine },
+	["^skills that have consumed an? (%a+) charge "] = function(charge) return { tagList = { { type = "Multiplier", var = "Removable" .. firstToUpper(charge) .. "Charge", limit = 1 }, { type = "SkillType", skillType = SkillType["SkillConsumes" .. firstToUpper(charge) .. "ChargesOnUse"] } } } end,
 	-- Local damage
 	["^attacks with this weapon "] = { tagList = { { type = "Condition", var = "{Hand}Attack" }, { type = "SkillType", skillType = SkillType.Attack } } },
 	["^attacks with this weapon [hd][ae][va][el] "] = { tagList = { { type = "Condition", var = "{Hand}Attack" }, { type = "SkillType", skillType = SkillType.Attack } } },

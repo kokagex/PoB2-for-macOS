@@ -9904,9 +9904,9 @@ c["Skills have a 51% longer Perfect Timing window"]={{[1]={flags=0,keywordFlags=
 c["Skills lose Combo 20% slower"]={nil,"Skills lose Combo 20% slower "}
 c["Skills reserve 50% less Spirit"]={{[1]={flags=0,keywordFlags=0,name="SpiritReserved",type="MORE",value=-50}},nil}
 c["Skills that consume Darkness count as consuming 8% increased amount of Darkness"]={nil,"Skills that consume Darkness count as consuming 8% increased amount of Darkness "}
-c["Skills that have consumed a Frenzy Charge Gain 15% of Damage as Extra Cold Damage"]={nil,"Skills that have consumed a Frenzy Charge Gain 15% of Damage as Extra Cold Damage "}
-c["Skills that have consumed a Frenzy Charge Gain 15% of Damage as Extra Fire Damage"]={nil,"Skills that have consumed a Frenzy Charge Gain 15% of Damage as Extra Fire Damage "}
-c["Skills that have consumed a Frenzy Charge Gain 15% of Damage as Extra Lightning Damage"]={nil,"Skills that have consumed a Frenzy Charge Gain 15% of Damage as Extra Lightning Damage "}
+c["Skills that have consumed a Frenzy Charge Gain 15% of Damage as Extra Cold Damage"]={{[1]={[1]={limit=1,type="Multiplier",var="RemovableFrenzyCharge"},[2]={skillType=171,type="SkillType"},flags=0,keywordFlags=0,name="DamageGainAsCold",type="BASE",value=15}},nil}
+c["Skills that have consumed a Frenzy Charge Gain 15% of Damage as Extra Fire Damage"]={{[1]={[1]={limit=1,type="Multiplier",var="RemovableFrenzyCharge"},[2]={skillType=171,type="SkillType"},flags=0,keywordFlags=0,name="DamageGainAsFire",type="BASE",value=15}},nil}
+c["Skills that have consumed a Frenzy Charge Gain 15% of Damage as Extra Lightning Damage"]={{[1]={[1]={limit=1,type="Multiplier",var="RemovableFrenzyCharge"},[2]={skillType=171,type="SkillType"},flags=0,keywordFlags=0,name="DamageGainAsLightning",type="BASE",value=15}},nil}
 c["Skills used by Overgrown Totems have:"]={nil,"Skills used by Overgrown Totems have: "}
 c["Skills used by Overgrown Totems have: Fissures Branch an additional time"]={nil,"Skills used by Overgrown Totems have: Fissures Branch an additional time "}
 c["Skills used by Overgrown Totems have: Fissures Branch an additional time Strikes deal Splash Damage"]={nil,"Skills used by Overgrown Totems have: Fissures Branch an additional time Strikes deal Splash Damage "}
