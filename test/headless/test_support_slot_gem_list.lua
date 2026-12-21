@@ -111,7 +111,8 @@ for _, id in ipairs(build.data.removedSupports) do
 end
 local removedCount = 0
 for _ in pairs(removedNames) do removedCount = removedCount + 1 end
-check("all 21 supports removed in 1.0 have a gem", #build.data.removedSupports == 21 and removedCount == 21, removedCount .. " gems")
+check("all 72 supports removed in 1.0 have a gem", #build.data.removedSupports == 72 and removedCount == 72, removedCount .. " gems")
+check("Bleed IV, which 1.0 notes say can no longer be obtained, is removed", removedNames["Bleed IV"])
 
 local function listedRemoved(showLegacy)
 	skillsTab.showLegacyGems = showLegacy
