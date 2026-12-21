@@ -1,3 +1,12 @@
+VERSION[0.21.5][2026/12/21]
+
+--- フレンジーチャージを使ったスキルのパッシブ / Consumed Frenzy Charge passives ---
+* 計算: フレンジーチャージを使ったスキルが「ダメージの 15% を追加の雷/冷気/火ダメージとして得る」パッシブ (Viridi's Will、Lunaris' Despair、Solaris' Wrath) を計算に入れた。フレンジーチャージを使うスキル (イヴィセレートなど) にだけ付く
+* ※ zip の再ダウンロード(再インストール)が必要です
+
+* Calc: the passives "Skills that have consumed a Frenzy Charge Gain 15% of Damage as Extra Lightning/Cold/Fire Damage" (Viridi's Will, Lunaris' Despair, Solaris' Wrath) are now counted. They apply only to skills that consume Frenzy Charges, such as Eviscerate
+* Note: a fresh zip download (reinstall) is required.
+
 VERSION[0.21.4][2026/12/21]
 
 --- イヴィセレートの計算とバグ修正 / Eviscerate calc and bug fixes ---

@@ -80,6 +80,14 @@ If you find any bugs or crashes, please report them on [Issues](https://github.c
 
 ## バージョン履歴 / Version History
 
+### v0.21.5 (2026-12-21)
+
+- 計算: フレンジーチャージを使ったスキルが「ダメージの 15% を追加の雷/冷気/火ダメージとして得る」パッシブ (Viridi's Will、Lunaris' Despair、Solaris' Wrath) を計算に入れた。フレンジーチャージを使うスキル (イヴィセレートなど) にだけ付く
+
+---
+
+- Calc: the passives "Skills that have consumed a Frenzy Charge Gain 15% of Damage as Extra Lightning/Cold/Fire Damage" (Viridi's Will, Lunaris' Despair, Solaris' Wrath) are now counted. They apply only to skills that consume Frenzy Charges, such as Eviscerate
+
 ### v0.21.4 (2026-12-21)
 
 - 計算: イヴィセレート (Eviscerate) のダメージを出すようにした。消費するフレンジーチャージ 1 個で 3 回 (品質 20 で 4 回) 切り、回数に応じて速さとダメージが上がる。使っている間に倒した敵でも回数が増える (ノーマル +1、マジック +2、レアとユニーク +3)。倒した数は設定タブの「Eviscerate」の欄に入れる。フレンジーチャージが 0 個のときは使えないので DPS 0 になる
